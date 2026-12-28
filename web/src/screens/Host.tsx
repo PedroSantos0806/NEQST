@@ -24,7 +24,7 @@ const field = {
   height: 44,
   padding: "0 12px",
   background: "var(--chalk)",
-  border: "1.5px solid rgba(47,70,41,.3)",
+  border: "1.5px solid var(--green)",
   borderRadius: 8,
   fontSize: 14,
   color: "var(--ink)",
@@ -38,14 +38,14 @@ function Sheet({ label, onClose, children }: { label: string; onClose: () => voi
       aria-modal="true"
       aria-label={label}
       onClick={onClose}
-      style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", top: 0, bottom: 0, width: "100%", maxWidth: 480, zIndex: 20, display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "rgba(10,14,11,.62)" }}
+      style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", top: 0, bottom: 0, width: "100%", maxWidth: 480, zIndex: 20, display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "rgba(15,39,29,.7)" }}
     >
       <div
         className="sheet scroll"
         onClick={(event) => event.stopPropagation()}
         style={{ display: "flex", flexDirection: "column", gap: 16, maxHeight: "92dvh", overflowY: "auto", padding: "10px 18px 22px", background: "var(--bg)", borderRadius: "16px 16px 0 0" }}
       >
-        <span style={{ alignSelf: "center", width: 44, height: 4, borderRadius: 2, background: "rgba(10,14,11,.25)" }} />
+        <span style={{ alignSelf: "center", width: 44, height: 4, borderRadius: 2, background: "var(--green)" }} />
         {children}
       </div>
     </div>
@@ -66,7 +66,7 @@ function SheetHeader({ kicker, title, onClose }: { kicker: string; title: string
         className="press"
         onClick={onClose}
         aria-label="Fechar"
-        style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: 44, height: 44, background: "transparent", color: "var(--ink)", border: "1.5px solid rgba(10,14,11,.3)", borderRadius: 10 }}
+        style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: 44, height: 44, background: "transparent", color: "var(--ink)", border: "1.5px solid var(--ink)", borderRadius: 10 }}
       >
         <Close size={20} />
       </button>
@@ -90,7 +90,7 @@ function Stepper({
   unit?: string;
 }) {
   const step = (delta: number) => onChange(Math.min(max, Math.max(min, value + delta)));
-  const button = { width: 48, height: 48, background: "var(--chalk)", border: "1.5px solid rgba(47,70,41,.3)", borderRadius: 8, fontSize: 22, fontWeight: 800, color: "var(--ink)" };
+  const button = { width: 48, height: 48, background: "var(--chalk)", border: "1.5px solid var(--green)", borderRadius: 8, fontSize: 22, fontWeight: 800, color: "var(--ink)" };
 
   return (
     <div role="group" aria-label={label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -182,7 +182,7 @@ export function HostOpenSheet({
               className="press"
               aria-pressed={playing === option}
               onClick={() => setPlaying(option)}
-              style={{ minHeight: 44, borderRadius: 8, fontSize: 13, fontWeight: 700, background: playing === option ? "var(--green)" : "transparent", color: playing === option ? "var(--chalk)" : "var(--ink)", border: playing === option ? "2px solid var(--green)" : "1.5px solid rgba(47,70,41,.3)" }}
+              style={{ minHeight: 44, borderRadius: 8, fontSize: 13, fontWeight: 700, background: playing === option ? "var(--green)" : "transparent", color: playing === option ? "var(--chalk)" : "var(--ink)", border: playing === option ? "2px solid var(--green)" : "1.5px solid var(--green)" }}
             >
               {option ? "Sim" : "Quadra livre"}
             </button>
@@ -225,7 +225,7 @@ export function HostOpenSheet({
       </p>
 
       {error && (
-        <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 8, fontSize: 13, lineHeight: 1.4, background: "rgba(177,63,22,.1)", color: "var(--rust)" }}>
+        <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 8, fontSize: 13, lineHeight: 1.4, background: "var(--chalk)", color: "var(--rust)" }}>
           {error}
         </p>
       )}
@@ -303,7 +303,7 @@ export function InviteQr({
       return QRCode.toCanvas(canvas.current, url, {
         width: 260,
         margin: 1,
-        color: { dark: "#0A0E0B", light: "#FFFFFF" },
+        color: { dark: "#0F271D", light: "#FFFFFF" },
         errorCorrectionLevel: "M",
       });
     }).catch(() => { if (alive) setError("Não foi possível desenhar o QR. Tente fechar e abrir de novo."); });
@@ -326,7 +326,7 @@ export function InviteQr({
       </div>
 
       {error && (
-        <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 8, fontSize: 13, lineHeight: 1.4, background: "rgba(177,63,22,.1)", color: "var(--rust)" }}>
+        <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 8, fontSize: 13, lineHeight: 1.4, background: "var(--chalk)", color: "var(--rust)" }}>
           {error}
         </p>
       )}
@@ -361,7 +361,7 @@ export function HostPanel({
 
   function row(item: QueueItem) {
     return (
-      <div key={item.entry_id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "8px 10px", background: item.is_called ? "rgba(196,144,81,.22)" : "rgba(241,236,239,.12)", border: item.is_called ? "1.5px solid var(--ocre)" : "1px solid rgba(241,236,239,.25)", borderRadius: 8 }}>
+      <div key={item.entry_id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "8px 10px", background: item.is_called ? "var(--green)" : "transparent", border: item.is_called ? "1.5px solid var(--ocre)" : "1px solid var(--chalk)", borderRadius: 8 }}>
         <span className="bb" style={{ fontSize: 24, lineHeight: 1, minWidth: 32 }}>{item.position_label}</span>
         <span style={{ display: "flex", flexDirection: "column", gap: 2, flexGrow: 1, minWidth: 0, fontSize: 13, lineHeight: 1.3 }}>
           <strong style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.team_label}</strong>
@@ -374,7 +374,7 @@ export function HostPanel({
             className="press"
             disabled={busy}
             onClick={() => onAct(() => hostMarkOffline(item.entry_id, "gave_up"), "Grupo tirado da fila.")}
-            style={{ ...small, ...(item.is_called ? { flex: 1 } : {}), background: "transparent", color: "var(--chalk)", border: "1.5px solid rgba(241,236,239,.6)" }}
+            style={{ ...small, ...(item.is_called ? { flex: 1 } : {}), background: "transparent", color: "var(--chalk)", border: "1.5px solid var(--chalk)" }}
           >
             Desistiram
           </button>
@@ -384,7 +384,7 @@ export function HostPanel({
               className="press"
               disabled={busy}
               onClick={() => onAct(() => hostMarkOffline(item.entry_id, "arrived"), "Turno iniciado.")}
-              style={{ ...small, flex: 2, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)" }}
+              style={{ ...small, flex: 2, background: "var(--cta)", color: "var(--cta-texto)", border: "2px solid var(--cta-borda)" }}
             >
               Entraram
             </button>
@@ -406,7 +406,7 @@ export function HostPanel({
       </span>
 
       {offlineMatch && (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: "rgba(241,236,239,.12)", border: "1px solid rgba(241,236,239,.25)", borderRadius: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: "var(--green)", border: "1px solid var(--chalk)", borderRadius: 8 }}>
           <span style={{ display: "flex", flexDirection: "column", gap: 2, flexGrow: 1, minWidth: 0, fontSize: 13, lineHeight: 1.3 }}>
             <strong>Em quadra: {offlineMatch.offline_label ?? "grupo sem app"}</strong>
             <span style={{ fontSize: 11, opacity: 0.8 }}>Acaba sozinho em ~{Math.max(1, Math.ceil(offlineMatch.remaining_seconds / 60))} min</span>
@@ -416,7 +416,7 @@ export function HostPanel({
             className="press"
             disabled={busy}
             onClick={() => onAct(() => hostMarkOffline(offlineMatch.entry_id, "finished"), "Quadra liberada. O próximo foi chamado.")}
-            style={{ ...small, flexShrink: 0, background: "transparent", color: "var(--chalk)", border: "1.5px solid rgba(241,236,239,.6)" }}
+            style={{ ...small, flexShrink: 0, background: "transparent", color: "var(--chalk)", border: "1.5px solid var(--chalk)" }}
           >
             Saíram
           </button>
@@ -432,7 +432,7 @@ export function HostPanel({
           onAct(() => hostAddOffline(court.court.id, text), "Grupo sem app no fim da fila.");
           setLabel("");
         }}
-        style={{ display: "flex", flexDirection: "column", gap: 6, paddingTop: 10, borderTop: "1px dashed rgba(241,236,239,.3)" }}
+        style={{ display: "flex", flexDirection: "column", gap: 6, paddingTop: 10, borderTop: "1px dashed var(--chalk)" }}
       >
         <label htmlFor="offline-label" style={{ fontSize: 12, fontWeight: 700 }}>Chegou alguém sem o app?</label>
         <div style={{ display: "flex", gap: 6 }}>

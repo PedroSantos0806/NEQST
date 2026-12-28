@@ -65,14 +65,14 @@ export function SuccessOverlay({
             overflow: "hidden",
           }}
         >
-          <span style={{ position: "absolute", left: 6, right: 6, bottom: 5, height: 2, background: "rgba(241,236,239,.35)" }} />
+          <span style={{ position: "absolute", left: 6, right: 6, bottom: 5, height: 2, background: "var(--chalk)" }} />
           {stack.map((racket, index) => (
             <span
               key={index}
               className={index === stack.length - 1 ? "drop" : undefined}
               style={stackStyle(index)}
             >
-              <Racket frame={racket.frame} grip={racket.grip} face="#0A0E0B" />
+              <Racket frame={racket.frame} grip={racket.grip} face="#0F271D" />
             </span>
           ))}
         </div>
@@ -127,7 +127,7 @@ export function StartedOverlay({
         <Check size={14} />
         CHECK-IN CONFIRMADO
       </Chip>
-      <div style={{ position: "relative", width: 260, height: 34, borderBottom: "2px solid rgba(255,255,255,.6)" }} aria-hidden="true">
+      <div style={{ position: "relative", width: 260, height: 34, borderBottom: "2px solid var(--chalk)" }} aria-hidden="true">
         <span className="ball rally" />
       </div>
       <span className="bb" style={{ fontSize: 110, lineHeight: 0.85 }}>00:00</span>
@@ -190,7 +190,7 @@ export function CallOverlay({
         <span style={{ fontSize: 12, fontWeight: 600, color: "var(--mauve)" }}>{parkName}</span>
       </div>
 
-      <div style={{ position: "relative", height: 34, borderBottom: "2px solid rgba(241,236,239,.5)" }} aria-hidden="true">
+      <div style={{ position: "relative", height: 34, borderBottom: "2px solid var(--chalk)" }} aria-hidden="true">
         <span className="ball rally" />
       </div>
 
@@ -210,8 +210,8 @@ export function CallOverlay({
         </span>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", border: "1.5px solid rgba(241,236,239,.35)", borderRadius: 10 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: 12, borderRight: "1.5px solid rgba(241,236,239,.35)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", border: "1.5px solid var(--chalk)", borderRadius: 10 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: 12, borderRight: "1.5px solid var(--chalk)" }}>
           <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".1em", color: "var(--mauve)" }}>
             {secondsLeft === null ? "TOLERÂNCIA" : "TOLERÂNCIA"}
           </span>
@@ -230,7 +230,7 @@ export function CallOverlay({
       </div>
 
       {secondsLeft === null && (
-        <p style={{ margin: 0, padding: "10px 12px", background: "rgba(241,236,239,.14)", border: "1.5px solid rgba(241,236,239,.4)", borderRadius: 8, fontSize: 13, lineHeight: 1.45 }}>
+        <p style={{ margin: 0, padding: "10px 12px", background: "var(--ink)", border: "1.5px solid var(--chalk)", borderRadius: 8, fontSize: 13, lineHeight: 1.45 }}>
           O relógio da tolerância só começa quando alguém entrar na fila atrás de você.
         </p>
       )}
@@ -260,9 +260,9 @@ export function CallOverlay({
           gap: 10,
           width: "100%",
           minHeight: 60,
-          background: "var(--ocre)",
-          color: "var(--ink)",
-          border: "2px solid var(--ink)",
+          background: "var(--cta)",
+          color: "var(--cta-texto)",
+          border: "2px solid var(--cta-borda)",
           borderRadius: 10,
           fontSize: 17,
           fontWeight: 800,
@@ -279,7 +279,7 @@ export function CallOverlay({
           minHeight: 48,
           background: "transparent",
           color: "var(--chalk)",
-          border: "1.5px solid rgba(241,236,239,.5)",
+          border: "1.5px solid var(--chalk)",
           borderRadius: 10,
           fontSize: 14,
           fontWeight: 700,

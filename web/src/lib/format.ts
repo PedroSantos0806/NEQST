@@ -18,6 +18,16 @@ export function eta(totalSeconds: number): string {
   return minutes < 60 ? `${minutes} min` : hhmm(totalSeconds);
 }
 
+/**
+ * Uma espera por extenso: "14 min", "1h36". Ao lado de um cronômetro que
+ * corre em minutos e segundos, "01:36" se leria como um minuto e meio.
+ */
+export function espera(totalSeconds: number): string {
+  const minutes = Math.max(1, Math.ceil(totalSeconds / 60));
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)}h${pad(minutes % 60)}`;
+}
+
 export function greeting(date = new Date()): string {
   const hour = date.getHours();
   if (hour < 12) return "Bom dia";
@@ -50,3 +60,13 @@ export const SURFACE_COLOR: Record<string, string> = {
 
 /** Em grama o texto escuro lê melhor que o branco. */
 export const surfaceTextColor = (surface: string) => (surface === "grass" ? "#0A0E0B" : "#FFFFFF");
+
+/**
+ * O piso na identidade nova (marca/README.md). As de cima ficam para o
+ * admin, até a vez dele.
+ */
+export const PISO_COLOR: Record<string, string> = {
+  clay: "var(--neqst-piso-saibro)",
+  hard: "var(--neqst-piso-rapida)",
+  grass: "var(--neqst-piso-grama)",
+};

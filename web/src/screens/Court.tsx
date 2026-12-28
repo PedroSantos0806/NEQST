@@ -3,13 +3,14 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useLiveCourt, useTicker } from "../hooks/useLiveCourt";
 import { useAuth } from "../hooks/useAuth";
 import { savedParty } from "../lib/party";
-import { SURFACE_COLOR, eta, hhmm, mmss, surfaceTextColor } from "../lib/format";
+import { espera, eta, mmss, PISO_COLOR } from "../lib/format";
 import { rememberCourt, rememberPark } from "../lib/nav";
-import { buttonStyle, ErrorState, Loading } from "../components/ui";
+import { ErrorState, Loading } from "../components/ui";
+import { Marca, Piso, Topo } from "../components/Topo";
 import { RacketStack } from "../components/Racket";
 import { BottomNav } from "../components/BottomNav";
 import { CallOverlay, StartedOverlay, SuccessOverlay } from "../components/Overlays";
-import { ChevronLeft, Check, Clock, Pin, Players, QrIcon, ScanFrame, SurfaceIcon, Warn } from "../components/icons";
+import { Pin, Players, QrIcon, ScanFrame } from "../components/icons";
 import { ScanOverlay } from "./ScanOverlay";
 import { JoinSheet, type JoinOutcome } from "./JoinSheet";
 import { AskForQr, HostOpenSheet, HostPanel, InviteQr } from "./Host";
@@ -17,7 +18,7 @@ import { cancelJoinRequest, checkIn, confirmAtCourt, decideJoinRequest, finishTu
 import { useMe } from "../hooks/useMe";
 import { stepMatchMinutes } from "../lib/limits";
 import { LocationError } from "../lib/geo";
-import type { CourtScreen, MyGroup, MyJoinRequest, Player, QueueItem, ScanResult } from "../lib/types";
+import type { CourtScreen, MyGroup, MyJoinRequest, QueueItem, ScanResult } from "../lib/types";
 
 type Flow =
   | { kind: "none" }
@@ -118,8 +119,14 @@ export function Court() {
     timers.current.push(window.setTimeout(fn, ms));
   }
 
-  if (error) return <ErrorState title="Não conseguimos carregar a quadra" detail={error.message} onRetry={refresh} />;
-  if (loading || !data) return <Loading what="Carregando a quadra" />;
+  if (error) {
+    return (
+      <Marca>
+        <ErrorState title="Não conseguimos carregar a quadra" detail={error.message} onRetry={refresh} />
+      </Marca>
+    );
+  }
+  if (loading || !data) return <Marca><Loading what="Carregando a quadra" /></Marca>;
 
   const court = data.court;
   const match = data.match;
@@ -131,13 +138,8 @@ export function Court() {
   // fila, e o check-in é o botão "Entrando na quadra".
   const hostMode = court.queue_mode === "host";
   const host = data.host ?? null;
-  const board = SURFACE_COLOR[court.surface] ?? "var(--green)";
-  const boardText = surfaceTextColor(court.surface);
 
   const now = Date.now();
-  const elapsed = live && match
-    ? Math.max(0, Math.floor((now - new Date(match.started_at).getTime()) / 1000))
-    : 0;
   const remaining = live && match
     ? Math.max(0, Math.floor((new Date(match.expires_at).getTime() - now) / 1000))
     : 0;
@@ -292,101 +294,25 @@ export function Court() {
   }
 
   return (
-    <>
-      <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 16, padding: "14px 16px 28px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <button
-            type="button"
-            className="press"
-            onClick={() => navigate(`/parque/${data.park.id}`)}
-            style={{ display: "flex", alignItems: "center", gap: 4, minHeight: 44, padding: "0 10px 0 4px", background: "transparent", border: 0, color: "var(--green)", fontSize: 14, fontWeight: 600 }}
-          >
-            <ChevronLeft size={20} />
-            Quadras
-          </button>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--green)" }}>{data.park.name}</span>
-        </div>
+    <Marca>
+      <div className="screen pg">
+        <Topo
+          esperando={data.my_state.state === "queued"}
+          volta={{ para: `/parque/${data.park.id}`, texto: "Quadras" }}
+        >
+          {data.park.name}
+        </Topo>
 
-        {/* ---------------------------- placar ---------------------------- */}
-        <div style={{ position: "relative", padding: "14px 14px 16px", borderRadius: 12, background: board, color: boardText }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span className="bb" style={{ fontSize: 30, lineHeight: 1 }}>{court.name}</span>
-              <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase" }}>
-                <SurfaceIcon surface={court.surface} />
-                Piso {court.surface_label}
-              </span>
-            </div>
-            {live
-              ? (
-                <span style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", background: "var(--ocre)", color: "var(--ink)", borderRadius: 6, fontSize: 11, fontWeight: 800, letterSpacing: ".1em" }}>
-                  <span className="dot" />AO VIVO
-                </span>
-              )
-              : trading
-                ? (
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", background: "var(--ocre)", color: "var(--ink)", borderRadius: 6, fontSize: 11, fontWeight: 800, letterSpacing: ".1em" }}>
-                    <span className="dot" />
-                    {paused ? "PAUSADA" : "TROCA DE GRUPO"}
-                  </span>
-                )
-                : (
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 9px", border: "1.5px solid currentColor", borderRadius: 6, fontSize: 11, fontWeight: 800, letterSpacing: ".1em" }}>
-                    <Check size={12} />QUADRA LIVRE
-                  </span>
-                )}
-          </div>
+        <Placar
+          data={data}
+          paused={paused}
+          trading={trading}
+          remaining={remaining}
+          changeLeft={changeLeft}
+          pausedFor={data.pause ? (now - new Date(data.pause.since).getTime()) / 1000 : 0}
+        />
 
-          <div style={{ position: "relative", height: 28, marginTop: 10, borderBottom: "2px solid rgba(255,255,255,.6)" }} aria-hidden="true">
-            <span className={live ? "ball rally" : "ball"} />
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "10px 0 12px" }}>
-            <span className="bb" role="timer" aria-live="off" style={{ fontSize: 104, lineHeight: 0.86, letterSpacing: ".03em" }}>
-              {trading ? mmss(changeLeft) : mmss(elapsed)}
-            </span>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", opacity: 0.92 }}>
-              {live
-                ? `Tempo de quadra · turno de ${court.slot_minutes} min`
-                : trading
-                  ? "Troca de grupo · o próximo entra sozinho"
-                  : paused
-                    ? "Quadra pausada · a fila está parada"
-                    : "Aguardando o primeiro grupo"}
-            </span>
-          </div>
-
-          <GroupBoard
-            players={live ? match?.players ?? [] : []}
-            empty={live
-              ? match?.is_offline ? match.offline_label ?? "Grupo sem app" : "Grupo em quadra"
-              : trading
-                ? `Entra: ${handover?.label ?? "o próximo da fila"}`
-                : paused
-                  ? "Ninguém entra agora"
-                  : "Sem jogo em andamento"}
-          />
-
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 9px", background: "rgba(10,14,11,.28)", borderRadius: 6, fontSize: 12, fontWeight: 700 }}>
-              <Players size={14} />
-              {live ? match?.group_label : trading ? "Entrando em quadra" : "Sem grupo em quadra"}
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 600 }}>
-              {live
-                ? `Faltam ~${Math.max(1, Math.ceil(remaining / 60))} min`
-                : trading
-                  ? "O turno começa quando zerar"
-                    : "Pronta para jogar"}
-            </span>
-          </div>
-        </div>
-
-        {notice && (
-          <p role="status" style={{ margin: 0, padding: "10px 12px", borderRadius: 8, fontSize: 13, background: "rgba(116,182,157,.18)", color: "var(--green)" }}>
-            {notice}
-          </p>
-        )}
+        {notice && <p role="status" className="aviso">{notice}</p>}
 
         {/*
           O relógio da quadra erra de vez em quando: o grupo entrou
@@ -395,28 +321,23 @@ export function Court() {
           porque um relógio que pula sem explicação parece app quebrado.
         */}
         {isAdmin && live && match && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, background: "var(--chalk)", border: "1.5px solid var(--green)", borderRadius: 10 }}>
-            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "var(--green)" }}>
-                ADMIN · TEMPO DO TURNO
-              </span>
-              <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>
-                faltam {Math.max(0, Math.round(remaining / 60))} min
-              </span>
+          <div className="ct">
+            <div className="ct-linha">
+              <span className="ct-titulo">Ajustar o tempo do turno</span>
+              <span>faltam {Math.max(0, Math.round(remaining / 60))} min</span>
             </div>
 
-            <div style={{ display: "flex", gap: 6 }}>
+            <div className="bt-par">
               {[-5, -1, 1, 5].map((step) => (
                 <button
                   key={step}
                   type="button"
-                  className="press"
+                  className="press bt contorno"
                   disabled={busy}
                   onClick={() => void act(
                     () => setMatchTime(match.match_id, stepMatchMinutes(remaining, step)),
                     "Tempo ajustado.",
                   )}
-                  style={{ flex: 1, minHeight: 44, background: "transparent", color: "var(--green)", border: "1.5px solid var(--green)", borderRadius: 8, fontSize: 14, fontWeight: 800 }}
                 >
                   {step > 0 ? `+${step}` : step}
                 </button>
@@ -425,18 +346,17 @@ export function Court() {
 
             <button
               type="button"
-              className="press"
+              className="press bt contorno"
               disabled={busy}
               onClick={() => void act(
                 () => setMatchTime(match.match_id, 0),
                 "Turno encerrado — a quadra entrou na troca.",
               )}
-              style={{ minHeight: 44, background: "transparent", color: "var(--rust)", border: "1.5px solid var(--rust)", borderRadius: 8, fontSize: 13, fontWeight: 700 }}
             >
               Encerrar o turno agora
             </button>
 
-            <span style={{ fontSize: 12, lineHeight: 1.4, color: "var(--green)" }}>
+            <span className="nota">
               Encerrar aqui faz a quadra andar como no fim do tempo: 1 minuto de troca,
               o próximo entra e este grupo vai para o fim da fila.
             </span>
@@ -445,26 +365,19 @@ export function Court() {
 
         {/* O ajuste é público: quem está em quadra precisa saber por que o relógio mudou. */}
         {live && match?.time_adjusted_at && (
-          <p style={{ margin: 0, padding: "8px 12px", borderRadius: 8, fontSize: 12.5, lineHeight: 1.4, background: "rgba(196,144,81,.18)", color: "var(--green)" }}>
-            O tempo deste turno foi ajustado pela organização da quadra.
-          </p>
+          <p className="nota">O tempo deste turno foi ajustado pela organização da quadra.</p>
         )}
 
         {/* ------------------------ fila com anfitrião ------------------------ */}
         {data.can_open_host && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 14, background: "var(--chalk)", border: "2px solid var(--green)", borderRadius: 12 }}>
-            <span style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13, lineHeight: 1.4 }}>
-              <strong style={{ fontSize: 15 }}>Ninguém abriu a fila desta quadra ainda</strong>
+          <div className="ct">
+            <span className="ct-titulo">Ninguém abriu a fila desta quadra ainda</span>
+            <span className="nota">
               Você é o primeiro com o app. Conte quem está jogando e quem já espera, e a fila
               passa a andar pelo app — quem chegar depois entra pelo QR na sua tela.
             </span>
-            <button
-              type="button"
-              className="press"
-              onClick={() => setFlow({ kind: "host-open" })}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", minHeight: 56, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: 10, fontSize: 16, fontWeight: 800 }}
-            >
-              <Players size={20} />
+            <button type="button" className="press bt grande" onClick={() => setFlow({ kind: "host-open" })}>
+              <Players size={22} />
               Começar a fila aqui
             </button>
           </div>
@@ -475,12 +388,7 @@ export function Court() {
         )}
 
         {host?.can_show_invite && (
-          <button
-            type="button"
-            className="press"
-            onClick={() => setFlow({ kind: "invite" })}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", minHeight: 52, background: "var(--green)", color: "var(--chalk)", border: "2px solid var(--ink)", borderRadius: 10, fontSize: 15, fontWeight: 800 }}
-          >
+          <button type="button" className="press bt contorno" onClick={() => setFlow({ kind: "invite" })}>
             <QrIcon size={20} />
             Mostrar QR para quem chegou
           </button>
@@ -488,168 +396,78 @@ export function Court() {
 
         {/* ----------------------------- ações ----------------------------- */}
         {playingHere && match && group && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, background: "var(--ink)", color: "var(--chalk)", borderRadius: 10 }}>
-            <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "var(--sage)" }}>
-                <span className="dot" style={{ background: "var(--sage)" }} />SEU GRUPO ESTÁ EM QUADRA
-              </span>
-              <span style={{ fontSize: 14, fontWeight: 600 }}>
-                {needsMyCheckIn
-                  ? hostMode
-                    ? "Chegou? Toque em “Entrando na quadra” para registrar que você está jogando."
-                    : "Chegou? Escaneie a quadra para registrar que você está jogando."
-                  : "Bom jogo! Quem chegar atrasado entra com o PIN — o tempo segue normal."}
-              </span>
+          <div className="ct escuro">
+            <span className="ct-titulo">Seu grupo está em quadra</span>
+            <span className="nota">
+              {needsMyCheckIn
+                ? hostMode
+                  ? "Chegou? Toque em “Entrando na quadra” para registrar que você está jogando."
+                  : "Chegou? Escaneie a quadra para registrar que você está jogando."
+                : "Bom jogo! Quem chegar atrasado entra com o PIN — o tempo segue normal."}
             </span>
 
             {needsMyCheckIn && (
-              <button
-                type="button"
-                className="press"
-                disabled={busy}
-                onClick={() => void startCheckIn()}
-                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 48, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--chalk)", borderRadius: 8, fontSize: 14, fontWeight: 800 }}
-              >
-                {hostMode ? <Pin size={18} /> : <ScanFrame size={18} />}
+              <button type="button" className="press bt" disabled={busy} onClick={() => void startCheckIn()}>
+                {hostMode ? <Pin size={20} /> : <ScanFrame size={20} />}
                 {hostMode ? "Entrando na quadra" : "Fazer meu check-in"}
               </button>
             )}
 
-            <GroupPanel group={group} busy={busy} dark onDecide={(id, approve) =>
+            <GroupPanel group={group} busy={busy} onDecide={(id, approve) =>
               void act(() => decideJoinRequest(id, approve), approve ? "Pedido aceito." : "Pedido recusado.")} />
 
-            <div style={{ display: "flex", gap: 8 }}>
-              <button
-                type="button"
-                className="press"
-                disabled={busy}
-                onClick={onFinish}
-                style={{ flex: 1, minHeight: 44, padding: "0 12px", background: "transparent", color: "var(--chalk)", border: "1.5px solid rgba(241,236,239,.6)", borderRadius: 8, fontSize: 13, fontWeight: 700 }}
-              >
+            <div className="bt-par">
+              <button type="button" className="press bt contorno" disabled={busy} onClick={onFinish}>
                 Devolver a quadra
               </button>
-              <button
-                type="button"
-                className="press"
-                disabled={busy}
-                onClick={onLeave}
-                style={{ flex: 1, minHeight: 44, padding: "0 12px", background: "transparent", color: "var(--chalk)", border: "1.5px solid rgba(241,236,239,.6)", borderRadius: 8, fontSize: 13, fontWeight: 700 }}
-              >
+              <button type="button" className="press bt contorno" disabled={busy} onClick={onLeave}>
                 Sair do grupo
               </button>
             </div>
           </div>
         )}
 
-        {/*
-          A troca de turno. Não há nada a apertar: desde o totem, o turno
-          de quem está entrando começa sozinho no fim dos 1:30. O cartão
-          existe para a pessoa saber que a quadra é dela agora, e é o
-          mesmo texto para quem entra e para quem assiste.
-        */}
-        {trading && (
-          <div
-            className="flash"
-            style={{ display: "flex", flexDirection: "column", gap: 10, padding: 14, background: handover?.is_mine ? "var(--green)" : "var(--chalk)", color: handover?.is_mine ? "var(--chalk)" : "var(--ink)", border: "2px solid var(--ocre)", borderRadius: 12 }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-              <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "var(--ocre)" }}>
-                  {handover?.is_mine ? "VEZ DO SEU GRUPO · ENTREM NA QUADRA" : "TROCA DE GRUPO"}
-                </span>
-                <span className="bb" style={{ fontSize: 30, lineHeight: 1 }}>
-                  {handover?.is_mine
-                    ? "Seu turno começa sozinho"
-                    : `Entra: ${handover?.label ?? "o próximo da fila"}`}
-                </span>
-              </span>
-              <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-                <span className="bb" role="timer" style={{ fontSize: 34, lineHeight: 1 }}>{mmss(changeLeft)}</span>
-                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".08em" }}>PARA COMEÇAR</span>
-              </span>
-            </div>
-            <span style={{ fontSize: 13, lineHeight: 1.4 }}>
-              {handover?.is_mine
-                ? "O grupo anterior está saindo. Quando zerar, o tempo de quadra começa — você não precisa fazer nada."
-                : "Quando zerar, o tempo de quadra do próximo grupo começa a contar."}
-            </span>
-          </div>
-        )}
-
-        {/*
-          Pausa de manutenção: a fila não anda e ninguém entra. Quem
-          libera é quem está na quadra, pelo totem — por isso aqui é só
-          aviso.
-        */}
-        {paused && data.pause && (
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 12, background: "var(--chalk)", border: "1.5px solid var(--rust)", borderRadius: 10, fontSize: 13, lineHeight: 1.35 }}>
-            <span className="bb" role="timer" style={{ fontSize: 26, minWidth: 64, color: "var(--rust)" }}>
-              {mmss((now - new Date(data.pause.since).getTime()) / 1000)}
-            </span>
-            <span>
-              <strong>{data.pause.label}</strong> em andamento. A fila está parada e volta a
-              andar quando a quadra for liberada no totem.
-            </span>
-          </div>
-        )}
-
         {mine?.is_called && !trading && (
-          <div className="flash" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 14, background: "var(--green)", color: "var(--chalk)", border: "2px solid var(--ocre)", borderRadius: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-              <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "var(--ocre)" }}>
-                  VEZ DO SEU GRUPO · QUADRA LIBERADA
+          <div className="ct escuro">
+            <div className="ct-linha">
+              <span>
+                É a vez do seu grupo
+                <span className="ct-titulo" style={{ display: "block", fontSize: 22 }}>
+                  Faça check-in para jogar
                 </span>
-                <span className="bb" style={{ fontSize: 30, lineHeight: 1 }}>Faça check-in para jogar</span>
               </span>
-              <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-                {/*
-                  Sem prazo correndo (quadra livre, ninguém atrás) o
-                  cartão não mostra relógio: mostrava 0:00, que parece
-                  vez perdida justo para quem ainda está juntando o grupo.
-                */}
+              {/*
+                Sem prazo correndo (quadra livre, ninguém atrás) o
+                cartão não mostra relógio: mostrava 0:00, que parece
+                vez perdida justo para quem ainda está juntando o grupo.
+              */}
+              <span style={{ flexShrink: 0, textAlign: "right" }}>
                 {callLeft(mine) === null
-                  ? (
-                    <>
-                      <span className="bb" style={{ fontSize: 22, lineHeight: 1.1, textAlign: "right" }}>sem pressa</span>
-                      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".08em", color: "var(--mauve)" }}>NINGUÉM ATRÁS</span>
-                    </>
-                  )
-                  : (
-                    <>
-                      <span className="bb" role="timer" style={{ fontSize: 34, lineHeight: 1 }}>{mmss(callLeft(mine) ?? 0)}</span>
-                      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".08em", color: "var(--mauve)" }}>DE TOLERÂNCIA</span>
-                    </>
-                  )}
+                  ? <span style={{ fontSize: 20 }}>sem pressa</span>
+                  : <span className="qd-tempo" role="timer">{mmss(callLeft(mine) ?? 0)}</span>}
+                <span style={{ display: "block", fontSize: 14 }}>
+                  {callLeft(mine) === null ? "ninguém atrás" : "de tolerância"}
+                </span>
               </span>
             </div>
-            <span style={{ fontSize: 13, lineHeight: 1.4 }}>
+            <span className="nota">
               {callLeft(mine) === null
                 ? "Passe o PIN para quem veio com você e faça o check-in quando o grupo estiver pronto — o tempo de jogo começa aí."
                 : hostMode
                   ? "Basta um do grupo tocar no botão, já na quadra. Quem chegar depois entra com o turno rolando."
                   : "Basta um do grupo escanear. Quem chegar depois entra com o turno rolando."}
             </span>
-            <button
-              type="button"
-              className="press"
-              disabled={busy}
-              onClick={() => void startCheckIn()}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", minHeight: 56, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: 10, fontSize: 16, fontWeight: 800 }}
-            >
-              {hostMode ? <Pin size={20} /> : <ScanFrame size={20} />}
+            <button type="button" className="press bt grande" disabled={busy} onClick={() => void startCheckIn()}>
+              {hostMode ? <Pin size={22} /> : <ScanFrame size={22} />}
               {hostMode ? "Entrando na quadra" : "Check-in QR / NFC e iniciar turno"}
             </button>
           </div>
         )}
 
         {nextUpHere && (
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 12, background: "var(--chalk)", border: "1.5px solid var(--green)", borderRadius: 10 }}>
-            <span className="bb" style={{ display: "flex", alignItems: "center", justifyContent: "center", minWidth: 44, height: 44, background: "var(--ocre)", color: "var(--ink)", borderRadius: 8, fontSize: 24 }}>
-              1º
-            </span>
-            <span style={{ display: "flex", flexDirection: "column", gap: 2, fontSize: 13, lineHeight: 1.35 }}>
-              <strong style={{ fontSize: 14 }}>Seu grupo é o próximo</strong>
+          <div className="ct">
+            <span className="ct-titulo">Seu grupo é o próximo</span>
+            <span className="nota">
               Faltam ~{Math.max(1, Math.ceil(remaining / 60))} min para acabar o turno atual.
               Depois são {Math.max(1, Math.round(court.changeover_seconds / 60))} min de troca e
               o tempo do seu grupo começa sozinho — não precisa fazer nada, só estar na quadra.
@@ -658,29 +476,15 @@ export function Court() {
         )}
 
         {mine && group && !playingHere && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 12px", background: "var(--green)", color: "var(--chalk)", borderRadius: 10 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600 }}>
-                <span style={{ color: "var(--sage)", display: "flex" }}><Check size={18} strokeWidth="2.6" /></span>
-                Seu grupo é o {mine.position_label} da fila
-              </span>
-              <button
-                type="button"
-                className="press"
-                disabled={busy}
-                onClick={onLeave}
-                style={{ minHeight: 40, padding: "0 12px", background: "transparent", color: "var(--chalk)", border: "1.5px solid rgba(241,236,239,.6)", borderRadius: 8, fontSize: 13, fontWeight: 600 }}
-              >
-                {group.group_size <= 1 ? "Sair da fila" : "Sair do grupo"}
-              </button>
-            </div>
+          <div className="ct escuro">
+            <span className="ct-titulo">Seu grupo é o {mine.position_label} da fila</span>
             {/*
               O grupo acabou de jogar e voltou para o fim: sem esta
               linha, ver "4º da fila" depois de sair da quadra parece
               ter perdido a vaga, e não ter ganhado a próxima vez.
             */}
             {(mine.turn_number ?? 1) > 1 && (
-              <span style={{ fontSize: 12.5, lineHeight: 1.4, color: "var(--sage)" }}>
+              <span className="nota">
                 Vocês já jogaram e voltaram para o fim da fila. É assim que a quadra roda:
                 ninguém sai da fila por ter jogado. Quando forem embora, é só tocar em
                 {group.group_size <= 1 ? " \u201cSair da fila\u201d" : " \u201cSair do grupo\u201d"}.
@@ -688,6 +492,9 @@ export function Court() {
             )}
             <GroupPanel group={group} busy={busy} onDecide={(id, approve) =>
               void act(() => decideJoinRequest(id, approve), approve ? "Pedido aceito." : "Pedido recusado.")} />
+            <button type="button" className="press bt contorno" disabled={busy} onClick={onLeave}>
+              {group.group_size <= 1 ? "Sair da fila" : "Sair do grupo"}
+            </button>
           </div>
         )}
 
@@ -702,25 +509,22 @@ export function Court() {
         {/*
           Sem conta, entrar na fila é no totem da quadra ou pelo QR
           impresso nela — e é por isso que este cartão aponta para lá em
-          vez de oferecer um login que não existe mais.
+          vez de oferecer um login que não existe mais. Quem já guardou
+          uma vaga neste celular tem o caminho até ela.
         */}
+        {visitor && myParty && (
+          <button type="button" className="press bt grande" onClick={() => navigate("/fila")}>
+            Ver a minha vaga na fila
+          </button>
+        )}
+
         {visitor && data.court_accepting && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 14, background: "var(--chalk)", border: "1.5px solid var(--green)", borderRadius: 10 }}>
-            <span style={{ fontSize: 13, lineHeight: 1.45 }}>
-              <strong>Para entrar na fila</strong>, use o totem que fica na quadra, ou aponte a
-              câmera para o QR Code impresso nela. Não precisa de cadastro: é só o seu nome e
-              quantas pessoas vão jogar.
+          <div className="ct">
+            <span className="ct-titulo">Para entrar na fila</span>
+            <span className="nota">
+              Use o totem que fica na quadra, ou aponte a câmera para o QR Code impresso nela.
+              Não precisa de cadastro: é só o seu nome e quantas pessoas vão jogar.
             </span>
-            {myParty && (
-              <button
-                type="button"
-                className="press"
-                onClick={() => navigate("/fila")}
-                style={{ ...buttonStyle("primary"), minHeight: 48 }}
-              >
-                Ver a minha vaga na fila
-              </button>
-            )}
           </div>
         )}
 
@@ -731,11 +535,10 @@ export function Court() {
         {!visitor && !group && (data.can_join || joinedElsewhere) && (
           <button
             type="button"
-            className="press"
+            className="press bt grande"
             onClick={() => setFlow({ kind: "scan", purpose: "join" })}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", minHeight: 56, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: 10, fontSize: 16, fontWeight: 800 }}
           >
-            <ScanFrame size={20} />
+            <ScanFrame size={22} />
             {hostMode
               ? "Escanear o QR de alguém da fila"
               : data.can_join ? "Entrar na Fila" : "Entrar no grupo de um amigo"}
@@ -743,45 +546,40 @@ export function Court() {
         )}
 
         {!visitor && !group && !data.can_join && !joinedElsewhere && !data.court_accepting && !data.can_open_host && (
-          <div style={{ padding: 12, background: "var(--chalk)", border: "1.5px dashed rgba(47,70,41,.4)", borderRadius: 10, fontSize: 13, color: "var(--green)", textAlign: "center" }}>
-            Esta quadra não está aceitando fila agora.
-          </div>
+          <p className="pg-vazio">Esta quadra não está aceitando fila agora.</p>
         )}
 
         {joinedElsewhere && (
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: 12, background: "var(--chalk)", border: "1.5px solid var(--rust)", borderRadius: 10, fontSize: 13, lineHeight: 1.4 }}>
-            <span style={{ color: "var(--rust)", flexShrink: 0, display: "flex" }}><Warn size={20} /></span>
-            <span>
-              <strong>Você já está na fila da {data.my_state.court_name}.</strong> Uma vaga por pessoa:
-              para entrar no grupo de um amigo aqui, você sai de lá.
+          <div className="ct">
+            <span className="ct-titulo">Você já está na fila da {data.my_state.court_name}</span>
+            <span className="nota">
+              Uma vaga por pessoa: para entrar no grupo de um amigo aqui, você sai de lá.
             </span>
           </div>
         )}
 
         {/* ------------------------------ fila ------------------------------ */}
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", borderBottom: "2px solid var(--green)", paddingBottom: 6 }}>
-          <h2 className="bb" style={{ margin: 0, fontSize: 28, lineHeight: 1, color: "var(--green)", whiteSpace: "nowrap" }}>
-            Próximos da Fila
-          </h2>
-          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--green)", whiteSpace: "nowrap" }}>
-            <Clock size={15} />
-            Espera total{" "}
-            <span className="bb" style={{ fontSize: 20, lineHeight: 1, color: "var(--ink)" }}>
-              {hhmm(data.total_wait_seconds)}
-            </span>
+        <div className="pg-secao">
+          <h2>Fila</h2>
+          <span>
+            {data.queue.length === 0
+              ? "vazia"
+              : data.total_wait_seconds
+                ? `espera total de ${espera(data.total_wait_seconds)}`
+                : `${data.queue.length} na espera`}
           </span>
         </div>
 
         {data.queue.length === 0
           ? (
-            <div style={{ padding: 20, border: "1.5px dashed rgba(47,70,41,.4)", borderRadius: 12, textAlign: "center", fontSize: 14, color: "var(--green)" }}>
+            <p className="pg-vazio">
               {hostMode && !host
                 ? "A fila desta quadra ainda não começou no app."
-                : "Ninguém na fila. Faça check-in e jogue agora."}
-            </div>
+                : "Ninguém na fila. Quem entrar agora joga em seguida."}
+            </p>
           )
           : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="pg-lista" style={{ gap: 6 }}>
               {data.queue.map((item) => (
                 <QueueRow
                   key={item.entry_id}
@@ -832,7 +630,7 @@ export function Court() {
       )}
 
       {flow.kind === "started" && (
-        <StartedOverlay courtName={court.name} background={board} color={boardText} />
+        <StartedOverlay courtName={court.name} background="var(--ink)" color="var(--ocre)" />
       )}
 
       {flow.kind === "call" && mine?.is_called && (
@@ -865,7 +663,7 @@ export function Court() {
       )}
 
       {flow.kind === "invite" && <InviteQr court={data} onClose={() => setFlow({ kind: "none" })} />}
-    </>
+    </Marca>
   );
 }
 
@@ -883,24 +681,134 @@ function callLeft(item: QueueItem): number | null {
   return Math.max(0, Math.floor((new Date(item.call_expires_at).getTime() - Date.now()) / 1000));
 }
 
-/** O grupo em quadra: iniciais num quadrado, o nome curto e quem já fez check-in. */
-function GroupBoard({ players, empty }: { players: Player[]; empty: string }) {
+/**
+ * O placar da quadra, com as palavras e as cores do totem.
+ *
+ * Quem olha o celular e quem olha o tablet da quadra precisam ver a
+ * mesma coisa: o que FALTA de jogo, e não há quanto tempo ele começou. A
+ * faixa em cima é o piso.
+ */
+function Placar({
+  data,
+  paused,
+  trading,
+  remaining,
+  changeLeft,
+  pausedFor,
+}: {
+  data: CourtScreen;
+  paused: boolean;
+  trading: boolean;
+  remaining: number;
+  changeLeft: number;
+  pausedFor: number;
+}) {
+  const { court, match, handover } = data;
+  const live = Boolean(match?.is_live) && !paused;
+  const change = trading && !paused ? handover : null;
+  const mine = Boolean(change?.is_mine);
+  const free = !live && !paused && !change;
+  const ending = live && remaining <= court.warn_seconds;
+
+  const state = paused
+    ? `Pausada · ${data.pause?.label ?? ""}`
+    : change
+      ? mine ? "É a vez do seu grupo, podem entrar" : "Trocando de jogo"
+      : live
+        ? ending ? "Acabando" : "Em jogo, faltam"
+        : null;
+
+  const players = live ? match?.players ?? [] : [];
+  const clock = mmss(paused ? pausedFor : change ? changeLeft : remaining);
+
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, padding: 10, border: "2px solid rgba(255,255,255,.75)", borderRadius: 6, minHeight: 92, alignContent: "center" }}>
-      {players.map((player) => (
-        <span key={player.user_id} style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, fontSize: 13, fontWeight: 600 }}>
-          <span className="bb" style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: 28, height: 28, background: "rgba(255,255,255,.18)", border: "1.5px solid currentColor", borderRadius: 6, fontSize: 16, opacity: player.checked_in ? 1 : 0.55 }}>
-            {player.initials}
-          </span>
-          <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: player.checked_in ? 1 : 0.7 }}>
-            {player.short_name}
-          </span>
-        </span>
-      ))}
-      {players.length === 0 && (
-        <span style={{ gridColumn: "1 / -1", fontSize: 12, fontWeight: 600 }}>{empty}</span>
-      )}
-    </div>
+    <section
+      className={["pl", free ? "is-livre" : "",
+        free && !data.court_accepting ? "is-fora" : "", mine ? "is-vez" : "", paused ? "is-pausada" : ""]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <div className="pl-piso" style={{ background: PISO_COLOR[court.surface] }} />
+      <div className="pl-corpo">
+        <div className="ct-linha">
+          <h1>{court.name}</h1>
+          <Piso cor={PISO_COLOR[court.surface]}>{court.surface_label}</Piso>
+        </div>
+
+        {state && (
+          <p className="pl-estado">
+            {paused && (
+              <svg className="pl-pausa" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3h5v18H5zM14 3h5v18h-5z" />
+              </svg>
+            )}
+            {state}
+          </p>
+        )}
+
+        {free
+          ? <span className="pl-tempo palavra">{data.court_accepting ? "Quadra livre" : "Quadra indisponível"}</span>
+          : (
+            <span
+              // Uma pausa pode passar de 99 minutos, e aí o número tem 6 caracteres.
+              className={clock.length > 5 ? "pl-tempo longo" : "pl-tempo"}
+              role="timer"
+              aria-live="off"
+            >
+              {clock}
+            </span>
+          )}
+
+        {live && (
+          <div className="pl-pista" aria-hidden="true">
+            <span className="ball rally" />
+          </div>
+        )}
+
+        {paused && (
+          <p className="pl-frase">
+            A fila está parada e volta a andar quando a quadra for liberada no totem.
+          </p>
+        )}
+        {change && (
+          <>
+            <p className="pl-frase">
+              {mine ? "Seu turno começa sozinho" : `Entra: ${change.label ?? "o próximo da fila"}`}
+            </p>
+            <p className="nota">
+              {mine
+                ? "O grupo anterior está saindo. Quando zerar, o tempo de quadra começa — você não precisa fazer nada."
+                : "Quando zerar, o tempo de quadra do próximo grupo começa a contar."}
+            </p>
+          </>
+        )}
+        {free && data.court_accepting && <p>Ninguém em quadra agora.</p>}
+
+        {live && (
+          <>
+            {players.length > 0
+              ? (
+                <div className="pl-grupo">
+                  {players.map((player) => (
+                    <span key={player.user_id}>
+                      <b className={player.checked_in ? "chegou" : undefined}>{player.initials}</b>
+                      {player.short_name}
+                    </span>
+                  ))}
+                </div>
+              )
+              : (
+                <p className="pl-frase">
+                  {match?.is_offline ? match.offline_label ?? "Grupo sem app" : data.players_line}
+                </p>
+              )}
+            <p className="nota">
+              {match?.group_label ? `${match.group_label} · ` : ""}partida de {court.slot_minutes} min
+            </p>
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -911,67 +819,52 @@ function GroupBoard({ players, empty }: { players: Player[]; empty: string }) {
 function GroupPanel({
   group,
   busy,
-  dark,
   onDecide,
 }: {
   group: MyGroup;
   busy: boolean;
-  dark?: boolean;
   onDecide: (requestId: string, approve: boolean) => void;
 }) {
-  const line = dark ? "rgba(241,236,239,.3)" : "rgba(241,236,239,.35)";
-
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 10, borderTop: `1px dashed ${line}` }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-        <span style={{ display: "flex", flexDirection: "column", gap: 2, fontSize: 12, lineHeight: 1.35 }}>
-          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".1em", color: "var(--ocre)" }}>PIN DO GRUPO</span>
+    <>
+      <div className="ct-linha risco">
+        <span className="nota">
+          <span className="ct-titulo" style={{ display: "block" }}>PIN do grupo</span>
           Passe para quem vai jogar com você. Com ele, entra direto — mesmo com o turno rolando.
         </span>
-        <span className="bb" aria-label={`PIN ${group.pin.split("").join(" ")}`} style={{ flexShrink: 0, padding: "4px 10px", background: "var(--chalk)", color: "var(--ink)", borderRadius: 8, fontSize: 32, lineHeight: 1, letterSpacing: ".18em" }}>
-          {group.pin}
-        </span>
+        <span className="pin" aria-label={`PIN ${group.pin.split("").join(" ")}`}>{group.pin}</span>
       </div>
 
-      <span style={{ fontSize: 12, fontWeight: 600 }}>
-        {group.players.map((player) => player.short_name).join(" · ")}
-      </span>
+      <span>{group.players.map((player) => player.short_name).join(" · ")}</span>
 
       {group.pending_requests.map((request) => (
-        <div key={request.request_id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: "rgba(241,236,239,.12)", border: "1.5px solid var(--ocre)", borderRadius: 8 }}>
-          <span className="bb" style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: 32, height: 32, background: "var(--ocre)", color: "var(--ink)", borderRadius: 6, fontSize: 16 }}>
-            {request.initials}
-          </span>
-          <span style={{ flexGrow: 1, minWidth: 0, fontSize: 13, lineHeight: 1.3 }}>
-            <strong>{request.full_name ?? request.short_name}</strong> quer entrar no grupo
-          </span>
+        <div key={request.request_id} className="risco" style={{ display: "grid", gap: 10 }}>
+          <span>{request.full_name ?? request.short_name} quer entrar no grupo</span>
           {group.is_owner
             ? (
-              <span style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+              <span className="bt-par">
                 <button
                   type="button"
-                  className="press"
+                  className="press bt contorno"
                   disabled={busy}
                   onClick={() => onDecide(request.request_id, false)}
-                  style={{ minHeight: 40, padding: "0 10px", background: "transparent", color: "var(--chalk)", border: "1.5px solid rgba(241,236,239,.6)", borderRadius: 8, fontSize: 12, fontWeight: 700 }}
                 >
                   Recusar
                 </button>
                 <button
                   type="button"
-                  className="press"
+                  className="press bt"
                   disabled={busy}
                   onClick={() => onDecide(request.request_id, true)}
-                  style={{ minHeight: 40, padding: "0 12px", background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: 8, fontSize: 12, fontWeight: 800 }}
                 >
                   Aceitar
                 </button>
               </span>
             )
-            : <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700 }}>Quem abriu a vaga decide</span>}
+            : <span className="nota">Quem abriu a vaga decide</span>}
         </div>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -985,18 +878,12 @@ function PendingRequest({
   onCancel: () => void;
 }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: 12, background: "var(--chalk)", border: "1.5px solid var(--green)", borderRadius: 10 }}>
-      <span style={{ display: "flex", flexDirection: "column", gap: 2, fontSize: 13, lineHeight: 1.35 }}>
-        <strong style={{ fontSize: 14 }}>Pedido enviado</strong>
+    <div className="ct">
+      <span className="ct-titulo">Pedido enviado</span>
+      <span className="nota">
         Esperando {request.owner_name ?? "quem abriu a vaga"} aceitar você no grupo.
       </span>
-      <button
-        type="button"
-        className="press"
-        disabled={busy}
-        onClick={onCancel}
-        style={{ flexShrink: 0, minHeight: 40, padding: "0 12px", background: "transparent", color: "var(--green)", border: "1.5px solid var(--green)", borderRadius: 8, fontSize: 13, fontWeight: 700 }}
-      >
+      <button type="button" className="press bt contorno" disabled={busy} onClick={onCancel}>
         Cancelar
       </button>
     </div>
@@ -1016,76 +903,40 @@ function QueueRow({
   const players = item.is_offline
     ? "Sem o app no celular"
     : item.players.map((player) => player.full_name ?? player.short_name).join(" · ");
+  const label = item.is_offline ? "sem app" : item.group_label;
+  // Com a quadra pausada o banco não promete horário a ninguém.
+  const seconds = item.eta_seconds as number | null;
+  const when = item.is_called
+    ? "agora"
+    : seconds === null
+      ? "depois da pausa"
+      : seconds <= 0 ? "agora" : `em ${espera(seconds)}`;
 
   return (
-    <div
-      className={item.is_mine ? "flash" : undefined}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        padding: "10px 10px 10px 12px",
-        borderRadius: 12,
-        ...(item.is_mine
-          ? { background: "var(--green)", color: "var(--chalk)", border: "2px solid var(--ocre)" }
-          : { background: "var(--chalk)", color: "var(--ink)", border: "1px solid rgba(47,70,41,.18)" }),
-      }}
-    >
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 40 }}>
-        <span className="bb" style={{ fontSize: 36, lineHeight: 0.9 }}>{item.position_label}</span>
-      </div>
+    <div className={item.is_mine ? "fl minha" : "fl"}>
+      <span className="fl-pos">{item.position_label}</span>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 3, flexGrow: 1, minWidth: 0 }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 700 }}>
-          {item.team_label ?? "Grupo"}
-          {item.is_offline && (
-            <span style={{ padding: "2px 6px", border: "1.5px solid currentColor", borderRadius: 4, fontSize: 10, fontWeight: 800, letterSpacing: ".08em" }}>
-              SEM APP
-            </span>
-          )}
-          {item.is_mine && (
-            <span style={{ padding: "2px 6px", background: "var(--ocre)", color: "var(--ink)", borderRadius: 4, fontSize: 10, fontWeight: 800, letterSpacing: ".08em" }}>
-              VOCÊ
-            </span>
-          )}
-        </span>
-        <span style={{ fontSize: 12, opacity: 0.85, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {players}
-        </span>
-        <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase" }}>
-          {!item.is_offline && <span>{item.group_label}</span>}
-          <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-            <Clock size={12} strokeWidth="2.4" />
-            <span className="bb" style={{ fontSize: 17, lineHeight: 1, letterSpacing: ".03em", textTransform: "none" }}>
-              {item.is_called ? "Agora" : eta(item.eta_seconds)}
-            </span>
-          </span>
-        </span>
-      </div>
+      <span className="fl-quem">
+        <span className="fl-nome">{item.team_label ?? "Grupo"}</span>
+        {players && players !== item.team_label && <span>{players}</span>}
+        <span>{[label, when, item.is_mine ? "você" : ""].filter(Boolean).join(" · ")}</span>
+      </span>
 
       <RacketStack
         rackets={item.stack}
         more={item.stack_more}
-        face={item.is_mine ? "#0A0E0B" : "#2F4629"}
+        face="var(--neqst-verde-escuro)"
         highlightLast={item.is_mine}
       />
 
       {onRemove && (
         <button
           type="button"
-          className="press"
+          className="press fl-tira"
           disabled={busy}
           onClick={onRemove}
           aria-label={`Remover ${item.team_label ?? "este grupo"} da fila`}
           title="Remover da fila"
-          style={{
-            display: "flex", alignItems: "center", justifyContent: "center",
-            width: 40, minHeight: 40, flexShrink: 0,
-            background: "transparent",
-            color: item.is_mine ? "var(--chalk)" : "var(--rust)",
-            border: `1.5px solid ${item.is_mine ? "rgba(241,236,239,.6)" : "var(--rust)"}`,
-            borderRadius: 8, fontSize: 18, fontWeight: 800, lineHeight: 1,
-          }}
         >
           ×
         </button>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Arrow, Check, Close, Lock, Players, ScanFrame, Warn } from "../components/icons";
 import { useTicker } from "../hooks/useLiveCourt";
 import { joinQueue, joinWithPin, requestJoin } from "../lib/api";
-import { SURFACE_COLOR, eta, mmss, surfaceTextColor } from "../lib/format";
+import { eta, mmss } from "../lib/format";
 import type { CourtScreen, Player, ScanResult } from "../lib/types";
 
 export type JoinOutcome = "opened" | "requested" | "joined";
@@ -59,8 +59,6 @@ export function JoinSheet({
   const expired = spent || secondsLeft === 0;
   const free = court.my_state.state === "free";
 
-  const board = SURFACE_COLOR[court.court.surface] ?? "var(--green)";
-  const boardText = surfaceTextColor(court.court.surface);
   const elapsed = court.match?.is_live
     ? Math.max(0, Math.floor((Date.now() - new Date(court.match.started_at).getTime()) / 1000))
     : 0;
@@ -160,7 +158,7 @@ export function JoinSheet({
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-end",
-        background: "rgba(10,14,11,.62)",
+        background: "rgba(15,39,29,.7)",
       }}
     >
       <div
@@ -178,7 +176,7 @@ export function JoinSheet({
           borderRadius: "16px 16px 0 0",
         }}
       >
-        <span style={{ alignSelf: "center", width: 44, height: 4, borderRadius: 2, background: "rgba(10,14,11,.25)" }} />
+        <span style={{ alignSelf: "center", width: 44, height: 4, borderRadius: 2, background: "var(--green)" }} />
 
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -195,13 +193,13 @@ export function JoinSheet({
             className="press"
             onClick={onClose}
             aria-label="Fechar"
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: 44, height: 44, background: "transparent", color: "var(--ink)", border: "1.5px solid rgba(10,14,11,.3)", borderRadius: 10 }}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: 44, height: 44, background: "transparent", color: "var(--ink)", border: "1.5px solid var(--ink)", borderRadius: 10 }}
           >
             <Close size={20} />
           </button>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: board, color: boardText }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: "var(--ink)", color: "var(--ocre)" }}>
           <span className="bb" style={{ fontSize: 26, lineHeight: 1 }}>{mmss(elapsed)}</span>
           <span style={{ fontSize: 13, fontWeight: 600, flexGrow: 1 }}>{court.status_text} · {court.queue_text}</span>
           <span style={{ fontSize: 11, fontWeight: 700 }} aria-live="polite">
@@ -214,7 +212,7 @@ export function JoinSheet({
             type="button"
             className="press"
             onClick={onRescan}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", minHeight: 52, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: 10, fontSize: 15, fontWeight: 800 }}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", minHeight: 52, background: "var(--cta)", color: "var(--cta-texto)", border: "2px solid var(--cta-borda)", borderRadius: 10, fontSize: 15, fontWeight: 800 }}
           >
             <ScanFrame size={20} />
             Escanear a quadra de novo
@@ -222,7 +220,7 @@ export function JoinSheet({
         )}
 
         {error && (
-          <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 8, fontSize: 13, lineHeight: 1.4, background: "rgba(177,63,22,.1)", color: "var(--rust)" }}>
+          <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 8, fontSize: 13, lineHeight: 1.4, background: "var(--chalk)", color: "var(--rust)" }}>
             {error}
           </p>
         )}
@@ -266,7 +264,7 @@ export function JoinSheet({
               fontWeight: 800,
               ...(!court.can_join || busy || expired
                 ? { background: "var(--mauve)", color: "var(--muted)", border: "2px solid transparent" }
-                : { background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)" }),
+                : { background: "var(--cta)", color: "var(--cta-texto)", border: "2px solid var(--cta-borda)" }),
             }}
           >
             {busy ? "Um instante…" : "Abrir vaga e entrar na fila"}
@@ -279,7 +277,7 @@ export function JoinSheet({
         </section>
 
         {/* ------------------------ grupo de um amigo ------------------------ */}
-        <section style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 14, borderTop: "1px dashed rgba(47,70,41,.35)" }}>
+        <section style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 14, borderTop: "1px dashed var(--green)" }}>
           <span style={{ fontSize: 13, fontWeight: 700 }}>Entrar no grupo de um amigo</span>
 
           <div style={{ display: "flex", gap: 8 }}>
@@ -291,7 +289,7 @@ export function JoinSheet({
               placeholder="PIN"
               value={pin}
               onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4))}
-              style={{ width: 0, flexGrow: 1, height: 52, padding: "0 14px", background: "var(--chalk)", border: "1.5px solid rgba(47,70,41,.35)", borderRadius: 8, fontSize: 24, letterSpacing: ".3em", fontWeight: 700, color: "var(--ink)" }}
+              style={{ width: 0, flexGrow: 1, height: 52, padding: "0 14px", background: "var(--chalk)", border: "1.5px solid var(--green)", borderRadius: 8, fontSize: 24, letterSpacing: ".3em", fontWeight: 700, color: "var(--ink)" }}
             />
             <button
               type="button"
@@ -304,7 +302,7 @@ export function JoinSheet({
             </button>
           </div>
 
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", background: "rgba(47,70,41,.08)", borderRadius: 8, fontSize: 12, lineHeight: 1.4 }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", background: "var(--chalk)", borderRadius: 8, fontSize: 12, lineHeight: 1.4 }}>
             <span style={{ flexShrink: 0, marginTop: 1, display: "flex" }}><Lock size={16} /></span>
             <span>
               <strong>Regra anti-fura-fila:</strong> cada pessoa escaneia a quadra para entrar no
@@ -321,7 +319,7 @@ export function JoinSheet({
           {groups.map((group) => (
             <div
               key={group.entryId}
-              style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 60, padding: "8px 10px 8px 12px", borderRadius: 10, background: "var(--chalk)", border: "1.5px solid rgba(47,70,41,.2)" }}
+              style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 60, padding: "8px 10px 8px 12px", borderRadius: 10, background: "var(--chalk)", border: "1.5px solid var(--green)" }}
             >
               <span style={{ display: "flex", color: "var(--green)" }}><Players size={20} /></span>
               <span style={{ display: "flex", flexDirection: "column", gap: 2, flexGrow: 1, minWidth: 0 }}>
@@ -333,7 +331,7 @@ export function JoinSheet({
                 className="press"
                 onClick={() => ask(group)}
                 disabled={busy || expired}
-                style={{ flexShrink: 0, minHeight: 44, padding: "0 12px", borderRadius: 8, fontSize: 13, fontWeight: 800, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)", opacity: busy || expired ? 0.5 : 1 }}
+                style={{ flexShrink: 0, minHeight: 44, padding: "0 12px", borderRadius: 8, fontSize: 13, fontWeight: 800, background: "var(--cta)", color: "var(--cta-texto)", border: "2px solid var(--cta-borda)", opacity: busy || expired ? 0.5 : 1 }}
               >
                 Pedir para entrar
               </button>
@@ -387,7 +385,7 @@ function SwitchQueuePrompt({
       aria-modal="true"
       aria-label="Sair da fila atual"
       onClick={(event) => { event.stopPropagation(); onCancel(); }}
-      style={{ position: "absolute", inset: 0, zIndex: 30, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, background: "rgba(10,14,11,.55)" }}
+      style={{ position: "absolute", inset: 0, zIndex: 30, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, background: "var(--green)" }}
     >
       <div
         className="fade"
@@ -411,7 +409,7 @@ function SwitchQueuePrompt({
           className="press"
           disabled={busy}
           onClick={onConfirm}
-          style={{ minHeight: 52, borderRadius: 10, fontSize: 15, fontWeight: 800, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)" }}
+          style={{ minHeight: 52, borderRadius: 10, fontSize: 15, fontWeight: 800, background: "var(--cta)", color: "var(--cta-texto)", border: "2px solid var(--cta-borda)" }}
         >
           {viaPin ? "Sair da minha fila e entrar" : "Pedir para entrar"}
         </button>
@@ -419,7 +417,7 @@ function SwitchQueuePrompt({
           type="button"
           className="press"
           onClick={onCancel}
-          style={{ minHeight: 48, borderRadius: 10, fontSize: 14, fontWeight: 700, background: "transparent", color: "var(--ink)", border: "1.5px solid rgba(10,14,11,.3)" }}
+          style={{ minHeight: 48, borderRadius: 10, fontSize: 14, fontWeight: 700, background: "transparent", color: "var(--ink)", border: "1.5px solid var(--ink)" }}
         >
           Continuar na minha fila
         </button>
