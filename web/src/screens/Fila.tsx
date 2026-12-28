@@ -12,6 +12,7 @@ import {
 import { mmss } from "../lib/format";
 import { forgetParty, rememberParty, savedParty } from "../lib/party";
 import type { PartyScreen, ScanResult, TotemQueueRow, TotemState } from "../lib/types";
+import simboloNaFila from "../../../marca/logo/svg/simbolo-verde-e-laranja.svg";
 import simbolo from "../../../marca/logo/svg/simbolo-verde-e-limao.svg";
 import "../../../marca/tokens.css";
 import "./fila.css";
@@ -94,12 +95,25 @@ export function Grupos({
   );
 }
 
-/** A moldura: o símbolo, onde a pessoa está, e o conteúdo. */
-function Tela({ onde, children }: { onde?: string; children: ReactNode }) {
+/**
+ * A moldura: o símbolo, onde a pessoa está, e o conteúdo.
+ *
+ * A bolinha do símbolo acompanha a pessoa: laranja enquanto ela espera
+ * na fila, limão em jogo e quando não está em fila nenhuma.
+ */
+function Tela({
+  onde,
+  naFila = false,
+  children,
+}: {
+  onde?: string;
+  naFila?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="fila">
       <div className="fila-topo">
-        <img src={simbolo} alt="Neqst" />
+        <img src={naFila ? simboloNaFila : simbolo} alt="Neqst" />
         {onde && <span>{onde}</span>}
       </div>
       {children}
@@ -184,7 +198,7 @@ export function Acompanhar({
     .join(" ");
 
   return (
-    <Tela onde={data.court.strip}>
+    <Tela onde={data.court.strip} naFila={!playing}>
       <section className={panel}>
         <h1>{title}</h1>
         {big && (

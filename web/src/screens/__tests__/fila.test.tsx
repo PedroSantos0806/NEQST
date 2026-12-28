@@ -221,4 +221,13 @@ describe("acompanhar a fila", () => {
     expect(html).toContain("11:24");
     expect(html).toContain("Encerrar e sair da quadra");
   });
+
+  it("a bolinha do símbolo é laranja na fila e limão em jogo", () => {
+    const LARANJA = /CE5D35|verde-e-laranja/;
+    expect(watch(screen())).toMatch(LARANJA);
+    // Chamado ainda está na fila: só fica limão quando o jogo começa.
+    expect(watch(screen({ state: "changeover" }))).toMatch(LARANJA);
+    expect(watch(screen({}, { is_playing: true, position: null }))).not.toMatch(LARANJA);
+    expect(renderToStaticMarkup(<Fila />)).not.toMatch(LARANJA);
+  });
 });
