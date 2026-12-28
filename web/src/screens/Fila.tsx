@@ -10,6 +10,7 @@ import {
   scanQueue,
 } from "../lib/api";
 import { mmss } from "../lib/format";
+import { useRelogio } from "../hooks/useRelogio";
 import { forgetParty, rememberParty, savedParty } from "../lib/party";
 import type { PartyScreen, ScanResult, TotemQueueRow, TotemState } from "../lib/types";
 import simboloNaFila from "../../../marca/logo/svg/simbolo-verde-e-laranja.svg";
@@ -356,7 +357,6 @@ export function Fila() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<PartyScreen | null>(null);
-  const [, setTick] = useState(0);
 
   // O scan token vale 30 segundos e é de uso único: consumido aqui, não
   // pode voltar pela navegação. Limpa o state da rota na entrada.
@@ -396,12 +396,8 @@ export function Fila() {
     return () => clearInterval(id);
   }, [mode.kind, refresh]);
 
-  // Relógio de 1 segundo, para os contadores andarem entre leituras.
-  useEffect(() => {
-    if (mode.kind !== "watch") return;
-    const id = setInterval(() => setTick((t) => t + 1), 1000);
-    return () => clearInterval(id);
-  }, [mode.kind]);
+  // Os contadores andam de segundo em segundo entre as leituras.
+  const now = useRelogio(data, () => void refresh());
 
   async function join() {
     if (mode.kind !== "join") return;
@@ -575,7 +571,7 @@ export function Fila() {
   }
 
   // ------------------------------------------------------------------
-  if (!data) {
+  if (!now) {
     return (
       <Tela>
         <div className="fila-vazia" role="status">Carregando a fila…</div>
@@ -585,7 +581,7 @@ export function Fila() {
 
   return (
     <Acompanhar
-      data={data}
+      data={now}
       busy={busy}
       error={error}
       onLeave={() => void leave()}
