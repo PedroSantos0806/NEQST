@@ -43,7 +43,7 @@ export function Court() {
   const nudgedFor = useRef<string | null>(null);
   const timers = useRef<number[]>([]);
 
-  useTicker(Boolean(data?.is_live || data?.my_entry?.is_called || data?.is_handover));
+  useTicker(Boolean(data?.is_live || data?.my_entry?.is_called || data?.is_handover || data?.is_paused));
 
   // A barra inferior precisa saber onde o jogador está.
   useEffect(() => {
@@ -584,7 +584,7 @@ export function Court() {
         {paused && data.pause && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 12, background: "var(--chalk)", border: "1.5px solid var(--rust)", borderRadius: 10, fontSize: 13, lineHeight: 1.35 }}>
             <span className="bb" role="timer" style={{ fontSize: 26, minWidth: 64, color: "var(--rust)" }}>
-              {mmss(data.pause.seconds)}
+              {mmss((now - new Date(data.pause.since).getTime()) / 1000)}
             </span>
             <span>
               <strong>{data.pause.label}</strong> em andamento. A fila está parada e volta a

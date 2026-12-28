@@ -14,6 +14,7 @@ import {
 } from "../lib/api";
 import { rememberParty, savedParty } from "../lib/party";
 import { mmss } from "../lib/format";
+import { useRelogio } from "../hooks/useRelogio";
 import { SOUNDS, soundReady, unlockSound } from "../lib/sound";
 import type { PauseKind, QueueJoinResult, TotemQueueRow, TotemState } from "../lib/types";
 import simbolo from "../../../marca/logo/svg/simbolo-verde-e-limao.svg";
@@ -163,9 +164,12 @@ export function Totem() {
     return () => clearInterval(id);
   }, [load]);
 
-  // Relógio de 1 segundo: os contadores andam entre leituras.
+  // Os contadores andam de segundo em segundo entre as leituras.
+  const now = useRelogio(data, () => void load());
+
+  // Com a quadra livre nada corre, mas a hora do topo continua andando.
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 1000);
+    const id = setInterval(() => setTick((t) => t + 1), 10_000);
     return () => clearInterval(id);
   }, []);
 
@@ -292,7 +296,7 @@ export function Totem() {
     return <div className="totem"><div className="totem-boot">Link da quadra inválido.</div></div>;
   }
 
-  if (!data) {
+  if (!data || !now) {
     return (
       <div className="totem">
         <div className="totem-boot">
@@ -305,7 +309,7 @@ export function Totem() {
   return (
     <div className="totem">
       <TotemBoard
-        data={data}
+        data={now}
         onJoin={() => setJoining({ name: "", size: 2 })}
         onJoinGroup={(entry_id, label) => setJoining({ name: "", size: 2, group: { entry_id, label } })}
         /*
