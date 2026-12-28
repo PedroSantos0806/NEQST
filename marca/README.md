@@ -64,6 +64,20 @@ Outfit Medium (500), licença OFL, em [`fonte/`](fonte). É o único peso defini
 | Uma cor: branco | Verde escuro | `logo-branco`, `simbolo-branco` |
 | Uma cor: preto | Branco | `logo-preto`, `simbolo-preto` |
 
+### A bolinha como status, só no app
+
+Decisão do time em 28/12/2026, complementar ao guia. No símbolo do topo do app, a bolinha acompanha a pessoa:
+
+| Situação | Bolinha | Arquivo |
+|---|---|---|
+| Esperando na fila | Laranja | `simbolo-verde-e-laranja.svg` |
+| Em jogo | Limão | `simbolo-verde-e-limao.svg` |
+| Fora da fila | Limão | `simbolo-verde-e-limao.svg` |
+
+A versão laranja não é uma versão do logo: não use em slides, produtos, ícone do app nem no totem, que é uma tela de todos. A situação também aparece escrita na tela, nunca só na cor.
+
+### Regras de uso
+
 - Área de proteção: no logo, a altura do símbolo em volta; no símbolo, metade dela.
 - Tamanho mínimo: logo com 100 px ou 25 mm de largura; símbolo com 16 px ou 6 mm de altura.
 - Use os arquivos de [`logo/`](logo) e [`icone/`](icone). Não redesenhe o logo nem o escreva com a fonte.

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TotemQueueRow } from "../../lib/types";
+import type { PartyScreen, TotemQueueRow } from "../../lib/types";
 
 /**
  * A fila no celular de quem entrou pelo QR.
@@ -24,7 +24,7 @@ vi.mock("../../lib/party", () => ({
   forgetParty: () => undefined,
 }));
 
-const { Fila, Grupos } = await import("../Fila");
+const { Acompanhar, Fila, Grupos } = await import("../Fila");
 
 const scan = {
   scanToken: "tok-1",
@@ -138,5 +138,96 @@ describe("entrar em um grupo pelo celular", () => {
       <Grupos queue={[]} ready nameReady onJoin={() => undefined} />,
     );
     expect(html).toBe("");
+  });
+});
+
+/** A tela de quem já está na fila, com Marina em primeiro. */
+function screen(over: Partial<PartyScreen> = {}, mine: Partial<PartyScreen["my_party"]> = {}) {
+  return {
+    court: { strip: "Quadra 03 · Saibro · Ibirapuera" },
+    state: "playing",
+    remaining_seconds: 684,
+    changeover_left: 62,
+    playing: { entry_id: "p1", name: "Rafael Lima", size: 2, label: "Simples", members: [] },
+    next: { entry_id: "e1", name: "Marina Souza", size: 2, label: "Simples", members: [] },
+    pause: null,
+    queue: [row()],
+    queue_count: 1,
+    ...over,
+    my_party: {
+      entry_id: "e1",
+      name: "Marina Souza",
+      my_name: "Marina Souza",
+      size: 2,
+      label: "Simples",
+      members: [],
+      in_group: false,
+      status: "waiting",
+      position: 1,
+      is_playing: false,
+      can_answer_exit: false,
+      ...mine,
+    },
+  } as unknown as PartyScreen;
+}
+
+const watch = (data: PartyScreen) =>
+  renderToStaticMarkup(
+    <Acompanhar data={data} busy={false} onLeave={() => undefined} onExitAnswer={() => undefined} />,
+  );
+
+describe("acompanhar a fila", () => {
+  it("quem espera vê a posição, a previsão e a quadra", () => {
+    const html = watch(screen({}, { position: 3 }));
+    expect(html).toContain("Sua posição na fila");
+    expect(html).toContain("3º");
+    expect(html).toContain("Previsão de entrar às");
+    expect(html).toContain("Em quadra: Rafael Lima");
+    expect(html).toContain("11:24");
+  });
+
+  it("o primeiro da fila sabe que é o próximo, e só é chamado na troca", () => {
+    expect(watch(screen())).toContain("Você é o próximo");
+
+    const html = watch(screen({ state: "changeover" }));
+    expect(html).toContain("É a sua vez, pode entrar");
+    expect(html).toContain("01:02");
+  });
+
+  it("na troca de outro grupo, ninguém mais é chamado", () => {
+    const html = watch(
+      screen({ state: "changeover" }, { entry_id: "e2", position: 2 }),
+    );
+    expect(html).not.toContain("É a sua vez");
+    expect(html).toContain("Entra: Marina Souza");
+  });
+
+  it("com a quadra pausada, não promete horário", () => {
+    const html = watch(
+      screen({
+        state: "paused",
+        pause: { kind: "rega", label: "Rega", desc: "", seconds: 312 },
+        queue: [row({ eta_at: null, eta_seconds: null })],
+      } as Partial<PartyScreen>),
+    );
+    expect(html).toContain("Pausada · Rega");
+    expect(html).toContain("A previsão volta depois da pausa.");
+    expect(html).not.toContain("Previsão de entrar às");
+  });
+
+  it("quem está jogando vê o tempo que falta e como encerrar", () => {
+    const html = watch(screen({ queue: [] }, { is_playing: true, position: null }));
+    expect(html).toContain("bom jogo!");
+    expect(html).toContain("11:24");
+    expect(html).toContain("Encerrar e sair da quadra");
+  });
+
+  it("a bolinha do símbolo é laranja na fila e limão em jogo", () => {
+    const LARANJA = /CE5D35|verde-e-laranja/;
+    expect(watch(screen())).toMatch(LARANJA);
+    // Chamado ainda está na fila: só fica limão quando o jogo começa.
+    expect(watch(screen({ state: "changeover" }))).toMatch(LARANJA);
+    expect(watch(screen({}, { is_playing: true, position: null }))).not.toMatch(LARANJA);
+    expect(renderToStaticMarkup(<Fila />)).not.toMatch(LARANJA);
   });
 });

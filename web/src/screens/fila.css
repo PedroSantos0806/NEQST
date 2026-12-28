@@ -1,0 +1,384 @@
+/* ---------------------------------------------------------------------
+   A fila no celular de quem já entrou.
+
+   Mesma linguagem do totem (totem.css), em medida de telefone. Cores e
+   fonte vêm de marca/tokens.css; os papéis, de marca/README.md.
+   --------------------------------------------------------------------- */
+
+/* No computador a coluna fica centralizada: o fundo em volta acompanha. */
+body:has(.fila) {
+  background: var(--neqst-areia);
+}
+
+.fila {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100dvh;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px
+    calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--neqst-areia);
+  color: var(--neqst-verde-escuro);
+  font-family: var(--neqst-fonte);
+  font-size: 16px;
+  font-weight: 500;
+  font-synthesis: none;
+  line-height: 1.4;
+}
+
+.fila h1,
+.fila h2,
+.fila p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.fila-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.fila-topo img {
+  flex: 0 0 auto;
+  width: auto;
+  height: 28px;
+}
+
+/* ---------- o painel: onde eu estou ---------- */
+.fila-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border-radius: 6px;
+  background: var(--neqst-verde-escuro);
+  color: var(--neqst-areia);
+}
+
+.fila-painel h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.fila-numero {
+  font-size: min(112px, 29vw);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fila-painel.is-longo .fila-numero {
+  font-size: min(88px, 22vw);
+}
+
+.fila-previsao {
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.fila-quem {
+  margin-top: 12px !important;
+  padding-top: 12px;
+  border-top: 1px solid var(--neqst-verde-claro);
+  font-size: 15px;
+}
+
+/* Sua vez, e quem é o próximo: o único limão da tela. */
+.fila-painel.is-vez h1,
+.fila-painel.is-vez .fila-numero {
+  color: var(--neqst-limao);
+}
+
+/* ---------- a quadra agora ---------- */
+.fila-quadra {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.fila-quadra .estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.fila-quadra .detalhe {
+  grid-column: 1 / -1;
+  font-size: 15px;
+}
+
+.fila-quadra .tempo {
+  font-size: 26px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.fila-quadra.is-livre .estado {
+  color: var(--neqst-verde-claro);
+}
+
+/* A pausa nunca depende só da cor: o laranja também é o saibro. */
+.fila-pausa {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  fill: var(--neqst-laranja);
+}
+
+/* ---------- pergunta de saída ---------- */
+.fila-saida {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--neqst-verde);
+  color: var(--neqst-areia);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.fila-saida div {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+}
+
+/* ---------- botões ---------- */
+.fila-btn {
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 2px solid var(--neqst-verde-claro);
+  border-radius: 6px;
+  background: var(--neqst-verde-claro);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.fila-btn.contorno {
+  border-color: currentColor;
+  background: transparent;
+  color: var(--neqst-verde-escuro);
+}
+
+.fila-btn.claro {
+  border-color: var(--neqst-areia);
+  background: var(--neqst-areia);
+  color: var(--neqst-verde-escuro);
+}
+
+.fila-saida .fila-btn.contorno {
+  color: var(--neqst-areia);
+}
+
+.fila-btn:disabled {
+  border-style: dashed;
+  border-color: currentColor;
+  background: transparent;
+  color: var(--neqst-verde);
+}
+
+.fila-saida .fila-btn:disabled {
+  color: var(--neqst-areia);
+}
+
+.fila button:focus-visible,
+.fila input:focus-visible {
+  outline: 3px solid var(--neqst-verde-claro);
+  outline-offset: 2px;
+}
+
+/* ---------- a lista ---------- */
+.fila-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fila-lista header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fila-lista h2,
+.fila-secao h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.fila-lista ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila-linha {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.fila-linha .pos {
+  font-size: 22px;
+  text-align: center;
+}
+
+.fila-linha .nome {
+  display: block;
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fila-linha .rotulo {
+  display: block;
+  font-size: 14px;
+}
+
+.fila-linha .hora {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fila-linha .hora.sem {
+  font-size: 14px;
+}
+
+.fila-linha.minha {
+  background: var(--neqst-verde-claro);
+  color: #ffffff;
+}
+
+.fila-sair {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fila-nota {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.fila-erro {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--neqst-verde-escuro);
+  color: var(--neqst-areia);
+}
+
+/* ---------- entrar ---------- */
+.fila-secao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fila-secao h1 {
+  font-size: 40px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.fila-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.fila-campo input {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 2px solid var(--neqst-verde);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--neqst-verde-escuro);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.fila-campo input::placeholder {
+  color: var(--neqst-verde-claro);
+  opacity: 1;
+}
+
+.fila-contador {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  align-items: center;
+  text-align: center;
+}
+
+.fila-contador button {
+  min-height: 56px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--neqst-verde);
+  color: var(--neqst-areia);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.fila-contador span {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.fila-grupo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+
+.fila-grupo > span:first-child {
+  min-width: 0;
+}
+
+.fila-grupo small {
+  display: block;
+  font-size: 14px;
+}
+
+.fila-vazia {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.fila-vazia h1 {
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
