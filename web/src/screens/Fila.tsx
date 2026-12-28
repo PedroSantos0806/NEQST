@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   partyExitAnswer,
@@ -10,8 +11,10 @@ import {
 } from "../lib/api";
 import { mmss } from "../lib/format";
 import { forgetParty, rememberParty, savedParty } from "../lib/party";
-import { buttonStyle, ErrorState, fieldStyle, Loading } from "../components/ui";
 import type { PartyScreen, ScanResult, TotemQueueRow, TotemState } from "../lib/types";
+import simbolo from "../../../marca/logo/svg/simbolo-verde-e-limao.svg";
+import "../../../marca/tokens.css";
+import "./fila.css";
 
 /**
  * A fila no celular de quem entrou pelo QR ou pela tag NFC.
@@ -59,20 +62,9 @@ export function Grupos({
   if (grupos.length === 0) return null;
 
   return (
-    <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <h2
-        style={{
-          margin: "6px 0 0",
-          fontSize: 13,
-          fontWeight: 800,
-          letterSpacing: ".08em",
-          textTransform: "uppercase",
-          color: "var(--green)",
-        }}
-      >
-        Ou entre em um grupo que já está na fila
-      </h2>
-      <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: "var(--muted)" }}>
+    <section className="fila-secao">
+      <h2>Ou entre em um grupo que já está na fila</h2>
+      <p>
         Vocês jogam juntos, no lugar que o grupo já tem na fila. Não precisa de
         aprovação de ninguém.
       </p>
@@ -81,33 +73,253 @@ export function Grupos({
         <button
           key={row.entry_id}
           type="button"
-          className="press"
+          className="press fila-btn contorno fila-grupo"
           disabled={!ready}
           onClick={() => onJoin(row.entry_id)}
-          style={{
-            ...buttonStyle("ghost", !ready),
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-            textAlign: "left",
-          }}
         >
-          <span style={{ display: "flex", flexDirection: "column" }}>
-            <strong style={{ fontSize: 14 }}>{row.name}</strong>
-            <span style={{ fontSize: 11, color: "var(--muted)" }}>
+          <span>
+            {row.name}
+            <small>
               {row.position}º da fila · {row.label}
-            </span>
+            </small>
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800 }}>Entrar</span>
+          <span>Entrar</span>
         </button>
       ))}
 
       {!nameReady && (
-        <span style={{ fontSize: 12, color: "var(--muted)" }}>
-          Escreva o seu nome acima para poder entrar em um grupo.
+        <p className="fila-nota">Escreva o seu nome acima para poder entrar em um grupo.</p>
+      )}
+    </section>
+  );
+}
+
+/** A moldura: o símbolo, onde a pessoa está, e o conteúdo. */
+function Tela({ onde, children }: { onde?: string; children: ReactNode }) {
+  return (
+    <div className="fila">
+      <div className="fila-topo">
+        <img src={simbolo} alt="Neqst" />
+        {onde && <span>{onde}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const horaDe = (iso: string) =>
+  new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+/**
+ * Acompanhar a fila: primeiro o que é meu, depois a quadra, depois todos.
+ *
+ * O painel responde a única pergunta que faz alguém abrir esta tela
+ * ("quando eu jogo?"), então o número grande é a posição de quem espera,
+ * o tempo para entrar de quem foi chamado e o tempo de jogo de quem está
+ * em quadra.
+ *
+ * Sem rede de propósito, como `TotemBoard`: recebe o estado e desenha.
+ */
+export function Acompanhar({
+  data,
+  busy,
+  error,
+  onLeave,
+  onExitAnswer,
+}: {
+  data: PartyScreen;
+  busy: boolean;
+  error?: string | null;
+  onLeave: () => void;
+  onExitAnswer: (back: boolean) => void;
+}) {
+  const me = data.my_party;
+  const playing = me.is_playing;
+  const paused = data.state === "paused";
+  const called = data.state === "changeover" && data.next?.entry_id === me.entry_id;
+  const next = !playing && me.position === 1;
+  const mine = data.queue.find((row) => row.entry_id === me.entry_id);
+
+  const title = playing
+    ? "É a sua vez — bom jogo!"
+    : called
+      ? "É a sua vez, pode entrar"
+      : next
+        ? "Você é o próximo"
+        : me.position
+          ? "Sua posição na fila"
+          : "Você está na fila";
+
+  // Em quadra com a quadra pausada não há tempo de jogo correndo.
+  const big = playing
+    ? paused
+      ? null
+      : mmss(data.remaining_seconds)
+    : called
+      ? mmss(data.changeover_left)
+      : me.position
+        ? `${me.position}º`
+        : null;
+
+  const detail = playing
+    ? paused
+      ? "A quadra está pausada."
+      : "de jogo pela frente"
+    : called
+      ? "para entrar na quadra"
+      : paused
+        ? "A previsão volta depois da pausa."
+        : mine?.eta_at
+          ? `Previsão de entrar às ${horaDe(mine.eta_at)}`
+          : null;
+
+  const companions = me.members.filter((m) => m.name !== me.my_name).map((m) => m.name);
+
+  const panel = [
+    "fila-painel",
+    called || next ? "is-vez" : "",
+    playing || called ? "is-longo" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <Tela onde={data.court.strip}>
+      <section className={panel}>
+        <h1>{title}</h1>
+        {big && (
+          <div className="fila-numero" role={playing || called ? "timer" : undefined}>
+            {big}
+          </div>
+        )}
+        {detail && <p className="fila-previsao">{detail}</p>}
+        <p className="fila-quem">
+          {me.in_group
+            ? `${me.my_name}, com ${companions.join(", ")} · ${me.label}`
+            : `${me.name} · ${me.label}`}
+        </p>
+      </section>
+
+      {me.can_answer_exit && (
+        <section className="fila-saida">
+          <p>{me.name}, acabou seu tempo. Quer sair ou voltar pro fim da fila?</p>
+          <div>
+            <button
+              type="button"
+              className="press fila-btn claro"
+              disabled={busy}
+              onClick={() => onExitAnswer(true)}
+            >
+              Voltar pra fila
+            </button>
+            <button
+              type="button"
+              className="press fila-btn contorno"
+              disabled={busy}
+              onClick={() => onExitAnswer(false)}
+            >
+              Sair
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Quem está em quadra, ou foi chamado, já leu isto no painel. */}
+      {((!playing && !called) || paused) && <Quadra data={data} />}
+
+      {/* A fila inteira: a pessoa confere a posição sem ir até a quadra. */}
+      <section className="fila-lista">
+        <header>
+          <h2>Fila</h2>
+          <span>{data.queue_count === 0 ? "vazia" : `${data.queue_count} na espera`}</span>
+        </header>
+        <ol>
+          {data.queue.map((row) => (
+            <li
+              key={row.entry_id}
+              className={row.entry_id === me.entry_id ? "fila-linha minha" : "fila-linha"}
+            >
+              <span className="pos">{row.position}</span>
+              <span style={{ minWidth: 0 }}>
+                <span className="nome">{row.name}</span>
+                <span className="rotulo">
+                  {row.entry_id === me.entry_id ? `${row.label} · você` : row.label}
+                </span>
+              </span>
+              <span className={row.eta_seconds === null ? "hora sem" : "hora"}>
+                {row.eta_seconds === null
+                  ? "depois da pausa"
+                  : row.eta_at
+                    ? horaDe(row.eta_at)
+                    : "—"}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div className="fila-sair">
+        {error && <div role="alert" className="fila-erro">{error}</div>}
+        <button
+          type="button"
+          className="press fila-btn contorno"
+          disabled={busy}
+          onClick={onLeave}
+        >
+          {playing
+            ? "Encerrar e sair da quadra"
+            : me.in_group
+              ? "Sair do grupo"
+              : "Sair da fila"}
+        </button>
+        <p className="fila-nota">
+          Esta tela acompanha a fila. Quem pausa a quadra e quem confirma a entrada é o totem
+          que fica nela.
+        </p>
+      </div>
+    </Tela>
+  );
+}
+
+/** O estado da quadra, com as palavras do totem. */
+function Quadra({ data }: { data: PartyScreen }) {
+  const { state } = data;
+  const tone = state === "paused" ? " is-pausada" : state === "free" ? " is-livre" : "";
+
+  return (
+    <section className={`fila-quadra${tone}`}>
+      <span className="estado">
+        {state === "paused" && (
+          <svg className="fila-pausa" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 3h5v18H5zM14 3h5v18h-5z" />
+          </svg>
+        )}
+        {state === "paused"
+          ? `Pausada · ${data.pause?.label ?? ""}`
+          : state === "changeover"
+            ? "Trocando de jogo"
+            : state === "free"
+              ? "Quadra livre"
+              : "Em jogo, faltam"}
+      </span>
+      {state !== "free" && (
+        <span className="tempo" role="timer">
+          {state === "paused"
+            ? mmss(data.pause?.seconds ?? 0)
+            : state === "changeover"
+              ? mmss(data.changeover_left)
+              : mmss(data.remaining_seconds)}
         </span>
       )}
+      <span className="detalhe">
+        {state === "paused"
+          ? "A fila está parada e volta a andar quando a quadra for liberada no totem."
+          : state === "changeover"
+            ? `Entra: ${data.next?.name ?? "o próximo da fila"}`
+            : data.playing
+              ? `Em quadra: ${data.playing.name} · ${data.playing.label}`
+              : "Ninguém em quadra agora."}
+      </span>
     </section>
   );
 }
@@ -266,36 +478,29 @@ export function Fila() {
   // ------------------------------------------------------------------
   if (mode.kind === "lost") {
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 14, padding: 20 }}>
-        <ErrorState
-          title="Você não está em nenhuma fila"
-          detail={
-            error
-              ?? "Escaneie o QR Code da quadra, ou use o totem que fica nela, para entrar na fila."
-          }
-        />
-      </div>
+      <Tela>
+        <div className="fila-vazia">
+          <h1>Você não está em nenhuma fila</h1>
+          <p>
+            {error
+              ?? "Escaneie o QR Code da quadra, ou use o totem que fica nela, para entrar na fila."}
+          </p>
+        </div>
+      </Tela>
     );
   }
 
   if (mode.kind === "join") {
     const ready = name.trim().length >= NAME_MIN;
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 20 }}>
-        <header style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "var(--green)" }}>
-            {mode.scan.court.name.toUpperCase()}
-          </span>
-          <h1 className="bb" style={{ margin: 0, fontSize: 34, lineHeight: 1 }}>
-            Entrar na fila
-          </h1>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: "var(--muted)" }}>
-            Sem cadastro: escreva como a quadra vai te chamar e quantas pessoas vão jogar.
-          </p>
+      <Tela onde={mode.scan.court.name.toUpperCase()}>
+        <header className="fila-secao">
+          <h1>Entrar na fila</h1>
+          <p>Sem cadastro: escreva como a quadra vai te chamar e quantas pessoas vão jogar.</p>
         </header>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: 12, fontWeight: 700 }}>Seu nome e sobrenome</span>
+        <label className="fila-campo">
+          Seu nome e sobrenome
           <input
             value={name}
             onChange={(event) => setName(event.target.value.slice(0, NAME_MAX))}
@@ -303,50 +508,44 @@ export function Fila() {
             autoComplete="name"
             autoCapitalize="words"
             placeholder="Ex.: Marina Souza"
-            style={fieldStyle()}
           />
         </label>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: 12, fontWeight: 700 }}>Quantas pessoas vão jogar</span>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div className="fila-campo">
+          Quantas pessoas vão jogar
+          <div className="fila-contador">
             <button
               type="button"
               className="press"
               onClick={() => setSize((n) => Math.max(1, n - 1))}
-              style={{ ...buttonStyle("ghost"), minWidth: 56 }}
               aria-label="Menos uma pessoa"
             >
               −
             </button>
-            <span className="bb" style={{ fontSize: 40, minWidth: 48, textAlign: "center" }}>
-              {size}
-            </span>
+            <span>{size}</span>
             <button
               type="button"
               className="press"
               onClick={() => setSize((n) => Math.min(20, n + 1))}
-              style={{ ...buttonStyle("ghost"), minWidth: 56 }}
               aria-label="Mais uma pessoa"
             >
               +
             </button>
           </div>
-          <span style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.4 }}>
+          <p className="fila-nota">
             {size > 4
               ? `Vocês têm os mesmos minutos de quadra para revezar entre as ${size} pessoas.`
               : "Conte todo mundo, você incluso. Dá para passar de 4."}
-          </span>
+          </p>
         </div>
 
-        {error && <div role="alert" style={{ fontSize: 13, color: "var(--rust)" }}>{error}</div>}
+        {error && <div role="alert" className="fila-erro">{error}</div>}
 
         <button
           type="button"
-          className="press"
+          className="press fila-btn"
           disabled={!ready || busy}
           onClick={() => void join()}
-          style={buttonStyle("primary", !ready || busy)}
         >
           {busy ? "Entrando…" : "Entrar na fila"}
         </button>
@@ -357,156 +556,26 @@ export function Fila() {
           nameReady={ready}
           onJoin={(entryId) => void joinGroup(entryId)}
         />
-      </div>
+      </Tela>
     );
   }
 
   // ------------------------------------------------------------------
-  if (!data) return <Loading what="Carregando a fila" />;
-
-  const me = data.my_party;
-  const playing = me.is_playing;
+  if (!data) {
+    return (
+      <Tela>
+        <div className="fila-vazia" role="status">Carregando a fila…</div>
+      </Tela>
+    );
+  }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 20 }}>
-      <header style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "var(--green)" }}>
-          {data.court.strip}
-        </span>
-        <h1 className="bb" style={{ margin: 0, fontSize: 34, lineHeight: 1 }}>
-          {playing
-            ? "É a sua vez — bom jogo!"
-            : me.position
-              ? `Você é o ${me.position}º da fila`
-              : "Você está na fila"}
-        </h1>
-        <p style={{ margin: 0, fontSize: 13, color: "var(--muted)" }}>
-          {me.in_group
-            ? `${me.my_name}, com ${me.members.filter((m) => m.name !== me.my_name).map((m) => m.name).join(", ")} · ${me.label}`
-            : `${me.name} · ${me.label}`}
-        </p>
-      </header>
-
-      {/* O estado da quadra, com as palavras do totem. */}
-      <div
-        style={{ display: "flex", flexDirection: "column", gap: 6, padding: 14, background: "var(--green)", color: "var(--chalk)", borderRadius: 12 }}
-      >
-        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "var(--ocre)" }}>
-          {data.state === "paused"
-            ? `PAUSADA · ${data.pause?.label ?? ""}`
-            : data.state === "changeover"
-              ? "TROCA DE GRUPO"
-              : data.state === "free"
-                ? "QUADRA LIVRE"
-                : "EM JOGO"}
-        </span>
-        <span className="bb" role="timer" style={{ fontSize: 48, lineHeight: 1 }}>
-          {data.state === "paused"
-            ? mmss(data.pause?.seconds ?? 0)
-            : data.state === "changeover"
-              ? mmss(data.changeover_left)
-              : data.state === "free"
-                ? "--:--"
-                : mmss(data.remaining_seconds)}
-        </span>
-        <span style={{ fontSize: 13, lineHeight: 1.4 }}>
-          {data.state === "paused"
-            ? "A fila está parada e volta a andar quando a quadra for liberada no totem."
-            : data.state === "changeover"
-              ? `Entra: ${data.next?.name ?? "o próximo da fila"}`
-              : data.playing
-                ? `Em quadra: ${data.playing.name} · ${data.playing.label}`
-                : "Ninguém em quadra agora."}
-        </span>
-      </div>
-
-      {/* A pergunta de saída, quando é a desta party. */}
-      {me.can_answer_exit && (
-        <div
-          className="flash"
-          style={{ display: "flex", flexDirection: "column", gap: 10, padding: 14, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: 12 }}
-        >
-          <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.35 }}>
-            {me.name}, acabou seu tempo. Quer sair ou voltar pro fim da fila?
-          </span>
-          <div style={{ display: "flex", gap: 10 }}>
-            <button
-              type="button"
-              className="press"
-              disabled={busy}
-              onClick={() => void answerExit(true)}
-              style={{ ...buttonStyle("primary", busy), flex: 2 }}
-            >
-              Voltar pra fila
-            </button>
-            <button
-              type="button"
-              className="press"
-              disabled={busy}
-              onClick={() => void answerExit(false)}
-              style={{ ...buttonStyle("ghost", busy), flex: 1 }}
-            >
-              Sair
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* A fila inteira: a pessoa confere a posição sem ir até a quadra. */}
-      <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-          <h2 style={{ margin: 0, fontSize: 13, fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase" }}>
-            Fila
-          </h2>
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>
-            {data.queue_count === 0 ? "vazia" : `${data.queue_count} na espera`}
-          </span>
-        </div>
-
-        {data.queue.map((row) => (
-          <div
-            key={row.entry_id}
-            style={{ display: "grid", gridTemplateColumns: "28px 1fr auto", alignItems: "center", gap: 10, padding: "10px 12px", background: row.entry_id === me.entry_id ? "var(--ocre)" : "var(--chalk)", borderRadius: 8 }}
-          >
-            <span className="bb" style={{ fontSize: 18 }}>{row.position}</span>
-            <span style={{ display: "flex", flexDirection: "column" }}>
-              <strong style={{ fontSize: 14 }}>{row.name}</strong>
-              <span style={{ fontSize: 11, color: "var(--muted)" }}>{row.label}</span>
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 700, textAlign: "right" }}>
-              {row.eta_seconds === null
-                ? "depois da pausa"
-                : row.eta_at
-                  ? new Date(row.eta_at).toLocaleTimeString("pt-BR", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })
-                  : "—"}
-            </span>
-          </div>
-        ))}
-      </section>
-
-      {error && <div role="alert" style={{ fontSize: 13, color: "var(--rust)" }}>{error}</div>}
-
-      <button
-        type="button"
-        className="press"
-        disabled={busy}
-        onClick={() => void leave()}
-        style={buttonStyle("ghost", busy)}
-      >
-        {playing
-          ? "Encerrar e sair da quadra"
-          : me.in_group
-            ? "Sair do grupo"
-            : "Sair da fila"}
-      </button>
-
-      <p style={{ margin: 0, fontSize: 12, color: "var(--muted)", lineHeight: 1.45 }}>
-        Esta tela acompanha a fila. Quem pausa a quadra e quem confirma a entrada é o totem
-        que fica nela.
-      </p>
-    </div>
+    <Acompanhar
+      data={data}
+      busy={busy}
+      error={error}
+      onLeave={() => void leave()}
+      onExitAnswer={(back) => void answerExit(back)}
+    />
   );
 }

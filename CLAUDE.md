@@ -10,4 +10,4 @@ Antes de criar ou alterar qualquer coisa visual (tela do app, componente, e-mail
 - Logo e ícones: só os arquivos de `marca/`.
 - Se o guia não define (cor de erro, componente), pergunte em vez de inventar.
 
-O totem (`web/src/screens/Totem.tsx`) já segue o guia e serve de referência. O resto do código ainda usa a identidade anterior: malva `#E6DDE2`, ocre `#C49051`, verde `#2F4629`, Bebas Neue, Archivo e logo cursivo. Não a copie para telas novas. Não migre telas existentes sem pedido.
+O totem (`web/src/screens/Totem.tsx`) e a fila no celular (`web/src/screens/Fila.tsx`) já seguem o guia e servem de referência. O resto do código ainda usa a identidade anterior: malva `#E6DDE2`, ocre `#C49051`, verde `#2F4629`, Bebas Neue, Archivo e logo cursivo. Não a copie para telas novas. Não migre telas existentes sem pedido.
