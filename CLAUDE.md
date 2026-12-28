@@ -8,6 +8,6 @@ Antes de criar ou alterar qualquer coisa visual (tela do app, componente, e-mail
 - Limão (`#95D800`) nunca em texto ou ícone sobre fundo claro.
 - Fonte: Outfit.
 - Logo e ícones: só os arquivos de `marca/`.
-- Se o guia não define (cor de piso, estado, componente), pergunte em vez de inventar.
+- Se o guia não define (cor de erro, componente), pergunte em vez de inventar.
 
-O código atual ainda usa a identidade anterior: malva `#E6DDE2`, ocre `#C49051`, verde `#2F4629`, Bebas Neue, Archivo e logo cursivo. Não a copie para telas novas. Não migre telas existentes sem pedido.
+O totem (`web/src/screens/Totem.tsx`) já segue o guia e serve de referência. O resto do código ainda usa a identidade anterior: malva `#E6DDE2`, ocre `#C49051`, verde `#2F4629`, Bebas Neue, Archivo e logo cursivo. Não a copie para telas novas. Não migre telas existentes sem pedido.

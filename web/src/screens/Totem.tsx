@@ -16,6 +16,8 @@ import { rememberParty, savedParty } from "../lib/party";
 import { mmss } from "../lib/format";
 import { SOUNDS, soundReady, unlockSound } from "../lib/sound";
 import type { PauseKind, QueueJoinResult, TotemQueueRow, TotemState } from "../lib/types";
+import simbolo from "../../../marca/logo/svg/simbolo-verde-e-limao.svg";
+import "../../../marca/tokens.css";
 import "./totem.css";
 
 /**
@@ -340,7 +342,7 @@ export function Totem() {
       )}
 
       {toast && (
-        <div className="totem-toast">
+        <div className={toast.position <= 1 ? "totem-toast is-turn" : "totem-toast"}>
           <div className="k">{toast.position}º</div>
           <div className="t">
             {toast.joinedGroup
@@ -399,8 +401,9 @@ export function TotemBoard({
 
   const stageClass = [
     "totem-stage",
-    last ? "is-last" : "",
-    gap || data.state === "free" ? "is-gap" : "",
+    data.state === "free" ? "is-free" : "",
+    // "Sua vez": só há a quem chamar se alguém está para entrar.
+    gap && data.next ? "is-turn" : "",
     paused ? "is-paused" : "",
   ]
     .filter(Boolean)
@@ -465,12 +468,18 @@ export function TotemBoard({
   return (
     <div className="totem-inner">
       <div className="totem-strip">
-        <div className="id">{data.court.strip}</div>
+        <div className="id">
+          <img src={simbolo} alt="Neqst" />
+          <span>{data.court.strip}</span>
+        </div>
         <div className="clock">{hhmmOf(new Date())}</div>
       </div>
 
       <div className={stageClass}>
-        <div className="totem-eyebrow">{eyebrow}</div>
+        <div className="totem-eyebrow">
+          {paused && <PauseIcon />}
+          <span>{eyebrow}</span>
+        </div>
         <div className="totem-bigtime">{big}</div>
         <div className="totem-stagerow">
           <div className="totem-players">
@@ -568,6 +577,15 @@ export function TotemBoard({
         )}
       </div>
     </div>
+  );
+}
+
+/** Acompanha o laranja da pausa: a cor também é a do saibro e não basta sozinha. */
+function PauseIcon() {
+  return (
+    <svg className="totem-pauseicon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 3h5v18H5zM14 3h5v18h-5z" />
+    </svg>
   );
 }
 
