@@ -395,7 +395,7 @@ export function HostPanel({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, background: "var(--ink)", color: "var(--chalk)", borderRadius: 10 }}>
+    <div className="sobre-escuro" style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, background: "var(--ink)", color: "var(--chalk)", borderRadius: 10 }}>
       <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "var(--ocre)" }}>
           <Players size={14} />VOCÊ ORGANIZA ESTA FILA

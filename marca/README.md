@@ -82,13 +82,65 @@ A versão laranja não é uma versão do logo: não use em slides, produtos, íc
 - Tamanho mínimo: logo com 100 px ou 25 mm de largura; símbolo com 16 px ou 6 mm de altura.
 - Use os arquivos de [`logo/`](logo) e [`icone/`](icone). Não redesenhe o logo nem o escreva com a fonte.
 
+## Interface
+
+Decisão do time em 28/12/2026, complementar ao guia. Vale para app, painel, slide, PDF e planilha.
+
+### Espaçamento e cantos
+
+Só múltiplos da escala: 4, 8, 12, 16, 20, 32, 48, 64, 128 (`--neqst-esp-*`). O que é do mesmo assunto fica mais perto, e o espaço de fora nunca é menor que o de dentro. Se não couber, corte texto; não aperte.
+
+| Onde | Margem | Entre blocos | Dentro do cartão | Entre itens |
+|---|---|---|---|---|
+| App | 20 | 20 | 16 | 12 |
+| Slide 1920×1080 | 128 | 64 | 48 | 32 |
+| Documento A4 | 20 mm | 32 | 16 | 12 |
+
+Cantos: 4 em etiqueta e barra de gráfico, 6 em botão, campo e cartão, 12 em folha e slide. Sem sombra e sem degradê: o que separa os níveis é areia, branco e verde escuro.
+
+### Ícones
+
+Os de [`icones/`](icones), em grade de 24 com traço de 2. No app, os mesmos desenhos estão em `web/src/components/icons.tsx`. Verde escuro sobre claro, areia sobre escuro. Tamanho 20 ao lado de texto, 24 sozinho, 48 em slide. Se faltar um, desenhe na mesma grade.
+
+### Botões
+
+| Tipo | Sobre claro | Sobre verde ou verde escuro |
+|---|---|---|
+| Principal, um por tela | Verde claro, texto branco | Areia, texto verde escuro |
+| Secundário | Contorno de 2 verde escuro | Contorno de 2 areia |
+| Desligado | Contorno tracejado, sem fundo | Contorno tracejado, sem fundo |
+
+Altura de 52, ou 60 na ação da tela; toque nunca menor que 44. Limão e laranja não são cor de botão.
+
+### Sobreposições
+
+| Tipo | Como é |
+|---|---|
+| Aviso | Verde com texto areia |
+| Folha e diálogo | Areia, sobre o véu `--neqst-veu` |
+| Tela cheia (sua vez, começou) | Verde escuro |
+
+### Tabelas
+
+Cabeçalho verde com texto areia, linhas em branco com divisória de 1 verde claro. Número à direita, com algarismos de largura fixa. No máximo uma linha em destaque, em verde claro com texto branco. Total em areia, com linha de 2 em cima.
+
+### Gráficos
+
+| Item | Sobre claro | Sobre escuro |
+|---|---|---|
+| Barras | Verde escuro | Areia |
+| A barra que importa | Verde claro | Limão |
+
+Linhas: até três séries, em verde escuro, verde claro e laranja, com o nome escrito na ponta. Mapa de calor, do menor para o maior: areia, verde claro, verde, verde escuro. O valor vai sempre escrito. Número de exemplo leva a etiqueta “Exemplo ilustrativo”.
+
 ## Ainda sem definição
 
 O guia não cobre os itens abaixo. Pergunte antes de decidir e registre aqui a decisão.
 
 - Cor de erro.
-- Outros pesos da Outfit e escala de texto.
-- Espaçamento, raios, sombras e componentes.
+- Outros pesos da Outfit.
+- Tema escuro e fotografia.
+- Arte da raquete do perfil.
 
 ## Impressão
 

@@ -58,8 +58,8 @@ export const Clock = (p: IconProps) => (
 
 export const RacketIcon = (p: IconProps) => (
   <Svg strokeWidth="2" strokeLinecap="round" {...p}>
-    <ellipse cx="9" cy="9" rx="5.5" ry="6.5" transform="rotate(-45 9 9)" />
-    <path d="M13 13l7 7" />
+    <ellipse cx="12" cy="7.5" rx="5" ry="6" transform="rotate(45 12 12)" />
+    <path d="M12 1.5v21M7 7.5h10" transform="rotate(45 12 12)" />
   </Svg>
 );
 
