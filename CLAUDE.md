@@ -2,7 +2,7 @@
 
 ## Identidade visual (obrigatória)
 
-Antes de criar ou alterar qualquer coisa visual (tela, componente, e-mail, ícone, material), leia [`marca/README.md`](marca/README.md). Vale para `web/`, `crm/`, `supabase/templates/` e o que vier depois.
+Antes de criar ou alterar qualquer coisa visual (tela do app, componente, e-mail, ícone, slide de apresentação, produto da marca), leia [`marca/README.md`](marca/README.md). Vale para `web/`, `crm/`, `supabase/templates/` e o que vier depois.
 
 - Cores: só as de [`marca/tokens.css`](marca/tokens.css), mais branco e preto. Não invente cor nem tom intermediário.
 - Limão (`#95D800`) nunca em texto ou ícone sobre fundo claro.
