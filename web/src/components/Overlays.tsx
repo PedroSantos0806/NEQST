@@ -166,7 +166,7 @@ export function CallOverlay({
 }) {
   return (
     <div
-      className="fade"
+      className="fade sobre-escuro"
       role="alertdialog"
       aria-modal="true"
       aria-label="Sua vez de jogar"
@@ -177,7 +177,7 @@ export function CallOverlay({
         flexDirection: "column",
         gap: 22,
         padding: "28px 20px 26px",
-        background: "var(--green)",
+        background: "var(--ink)",
         color: "var(--chalk)",
         overflowY: "auto",
       }}
@@ -230,7 +230,7 @@ export function CallOverlay({
       </div>
 
       {secondsLeft === null && (
-        <p style={{ margin: 0, padding: "10px 12px", background: "var(--ink)", border: "1.5px solid var(--chalk)", borderRadius: 8, fontSize: 13, lineHeight: 1.45 }}>
+        <p style={{ margin: 0, padding: "10px 12px", background: "var(--green)", border: "1.5px solid var(--chalk)", borderRadius: 8, fontSize: 13, lineHeight: 1.45 }}>
           O relógio da tolerância só começa quando alguém entrar na fila atrás de você.
         </p>
       )}
