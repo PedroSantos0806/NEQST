@@ -1,0 +1,606 @@
+/* ---------------------------------------------------------------------
+   As telas de parque e de quadra na identidade da marca.
+
+   Cores e fonte vêm de marca/tokens.css; os papéis, de marca/README.md.
+   Mesma linguagem do totem (totem.css) e da fila (fila.css).
+   --------------------------------------------------------------------- */
+
+/*
+ * Dentro de `.marca`, os nomes de cor da identidade anterior apontam para
+ * a nova. É o que veste as folhas que abrem por cima da quadra (câmera,
+ * entrar no grupo, anfitrião) sem reescrever cada uma, e deixa o admin e
+ * o perfil como estão até a vez deles.
+ */
+.marca {
+  --ink: var(--neqst-verde-escuro);
+  --green: var(--neqst-verde);
+  --chalk: #ffffff;
+  --ocre: var(--neqst-areia);
+  --mauve: var(--neqst-areia);
+  --sage: var(--neqst-areia);
+  --mist: var(--neqst-areia);
+  --muted: var(--neqst-verde);
+  --bg: var(--neqst-areia);
+  /* O guia ainda não tem cor de erro: aviso fica neutro. */
+  --rust: var(--neqst-verde-escuro);
+  --cta: var(--neqst-verde-claro);
+  --cta-texto: #ffffff;
+  --cta-borda: var(--neqst-verde-claro);
+
+  color: var(--neqst-verde-escuro);
+  font-family: var(--neqst-fonte);
+  font-synthesis: none;
+}
+
+/* Um peso só no guia. O !important vence os pesos escritos no JSX. */
+.marca,
+.marca * {
+  font-weight: 500 !important;
+}
+
+.marca .bb {
+  font-family: inherit;
+  letter-spacing: -0.01em;
+}
+
+.marca .ball {
+  background: var(--neqst-limao);
+  box-shadow: none;
+}
+
+.marca button:focus-visible,
+.marca a:focus-visible,
+.marca input:focus-visible {
+  outline: 3px solid var(--neqst-verde-claro);
+  outline-offset: 2px;
+}
+
+/* No computador a coluna fica centralizada: o fundo em volta acompanha. */
+body:has(.marca),
+body:has(.marca) #root {
+  background: var(--neqst-areia);
+}
+
+/* ---------- página ---------- */
+.pg {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 28px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.pg h1,
+.pg h2,
+.pg h3,
+.pg p {
+  margin: 0;
+}
+
+.pg h1 {
+  font-size: 38px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.pg h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.pg-abre {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pg-secao {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pg-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pg-vazio {
+  padding: 16px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+/* ---------- topo ---------- */
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.topo img {
+  flex: 0 0 auto;
+  width: auto;
+  height: 32px;
+}
+
+.topo-volta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.topo-fim {
+  margin-left: auto;
+}
+
+.topo-avatar {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--neqst-verde);
+  color: var(--neqst-areia);
+  font-size: 16px;
+}
+
+/* ---------- botões ---------- */
+.bt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 2px solid var(--neqst-verde-claro);
+  border-radius: 6px;
+  background: var(--neqst-verde-claro);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.bt.grande {
+  min-height: 60px;
+  font-size: 20px;
+}
+
+.bt.contorno {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.bt:disabled {
+  border-style: dashed;
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.bt-par {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+/* ---------- cartões ---------- */
+.ct {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.ct.escuro {
+  background: var(--neqst-verde);
+  color: var(--neqst-areia);
+}
+
+.ct-titulo {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.ct-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nota {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.aviso {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--neqst-verde);
+  color: var(--neqst-areia);
+  font-size: 15px;
+}
+
+/* O piso é sempre cor e palavra: laranja também é a pausa. */
+.piso {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.piso i {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* ---------- parques ---------- */
+.pq {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pq-foto {
+  position: relative;
+  display: block;
+  height: 160px;
+  background: var(--neqst-verde);
+}
+
+.pq-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sem foto: as linhas de uma quadra, no lugar de um aviso de falta. */
+.pq-foto svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pq-vivo {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--neqst-verde-escuro);
+  color: var(--neqst-areia);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pq-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.pq-nome {
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.pq-pisos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 15px;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.numeros > span {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.numeros b {
+  font-size: 32px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.numeros.painel {
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--neqst-verde-escuro);
+  color: var(--neqst-areia);
+}
+
+.numeros.painel b {
+  font-size: 40px;
+}
+
+/* ---------- cartão da quadra, na lista ---------- */
+.qd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.qd-nome {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.qd-tempo {
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.qd-estado {
+  text-align: right;
+}
+
+.qd-livre {
+  align-self: center;
+  color: var(--neqst-verde-claro);
+  font-size: 20px;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.qd-livre.fora {
+  color: inherit;
+}
+
+.qd-pe {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--neqst-verde-claro);
+}
+
+/* ---------- placar ---------- */
+.pl {
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--neqst-verde-escuro);
+  color: var(--neqst-areia);
+}
+
+/* A faixa do piso: o placar é da quadra que a pessoa tem na frente. */
+.pl-piso {
+  height: 10px;
+}
+
+.pl-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px 20px;
+}
+
+.pl h1 {
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.pl-estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px !important;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.pl-tempo {
+  font-size: min(104px, 26vw);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pl-tempo.longo {
+  font-size: min(88px, 21vw);
+}
+
+.pl-tempo.palavra {
+  font-size: min(56px, 14vw);
+  line-height: 1.1;
+}
+
+.pl-frase {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.pl-pista {
+  position: relative;
+  height: 28px;
+  border-bottom: 2px solid var(--neqst-verde-claro);
+}
+
+/* Em jogo: areia. Livre: verde claro sobre areia. */
+.pl.is-livre {
+  background: #ffffff;
+  color: var(--neqst-verde-escuro);
+}
+
+.pl.is-livre .pl-tempo.palavra {
+  color: var(--neqst-verde-claro);
+}
+
+.pl.is-fora .pl-tempo.palavra {
+  color: inherit;
+  font-size: min(40px, 10vw);
+}
+
+/* Sua vez: o único limão da tela. */
+.pl.is-vez .pl-estado,
+.pl.is-vez .pl-tempo {
+  color: var(--neqst-limao);
+}
+
+/* Pausa: laranja no número grande e no ícone, com a palavra escrita. */
+.pl.is-pausada .pl-tempo {
+  color: var(--neqst-laranja);
+}
+
+.pl-pausa {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  fill: var(--neqst-laranja);
+}
+
+.pl-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+.pl-grupo > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pl-grupo b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--neqst-areia);
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+/* Preenchido = já fez check-in. */
+.pl-grupo b.chegou {
+  background: var(--neqst-areia);
+  color: var(--neqst-verde-escuro);
+}
+
+/* ---------- grupo de quem olha ---------- */
+.pin {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--neqst-areia);
+  color: var(--neqst-verde-escuro);
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.risco {
+  padding-top: 14px;
+  border-top: 1px solid var(--neqst-verde-claro);
+}
+
+/* ---------- fila ---------- */
+.fl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.fl.minha {
+  background: var(--neqst-verde-claro);
+  color: #ffffff;
+}
+
+.fl-pos {
+  flex: 0 0 auto;
+  min-width: 34px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.fl-quem {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.fl-quem > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nome pode cortar; o tempo de espera, não. */
+.fl-quem > :last-child {
+  white-space: normal;
+}
+
+.fl-nome {
+  font-size: 17px;
+}
+
+.fl-tira {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+}

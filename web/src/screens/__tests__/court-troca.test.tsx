@@ -138,9 +138,9 @@ describe("a troca de quadra na tela do celular", () => {
 
   it("quadra livre não fala de chamada nem de troca", () => {
     const html = render(base());
-    expect(html).toContain("QUADRA LIVRE");
+    expect(html).toContain("Quadra livre");
     expect(html).not.toContain("CHAMANDO");
-    expect(html).not.toContain("Troca de grupo");
+    expect(html).not.toContain("Trocando de jogo");
   });
 
   it("na troca, o placar conta e diz quem entra", () => {
@@ -161,10 +161,10 @@ describe("a troca de quadra na tela do celular", () => {
     };
 
     const html = render(state);
-    expect(html).toContain("TROCA DE GRUPO");
+    expect(html).toContain("Trocando de jogo");
     expect(html).toContain("Entra: Bia S.");
     expect(html).toMatch(/01:2\d/);
-    expect(html).not.toContain("QUADRA LIVRE");
+    expect(html).not.toContain("Quadra livre");
     // O que ninguém pode ver: um botão de aceitar que não existe mais.
     expect(html).not.toContain("JOGAR");
     expect(html).not.toContain("CHAMANDO");
@@ -192,7 +192,8 @@ describe("a troca de quadra na tela do celular", () => {
     const html = render(state);
     expect(html).toContain("Seu turno começa sozinho");
     expect(html).toContain("você não precisa fazer nada");
-    expect(html).toContain("PARA COMEÇAR");
+    expect(html).toContain("É a vez do seu grupo");
+    expect(html).toMatch(/00:4\d/);
     expect(html).not.toContain("JOGAR");
     expect(html).not.toContain("Faça check-in para jogar");
   });
@@ -227,7 +228,7 @@ describe("a troca de quadra na tela do celular", () => {
 
     const html = render(state);
     expect(html).toContain("Faça check-in para jogar");
-    expect(html).toContain("DE TOLERÂNCIA");
+    expect(html).toContain("de tolerância");
     expect(html).not.toContain("Seu turno começa sozinho");
     expect(html).not.toContain("É a vez de vocês");
   });

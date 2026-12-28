@@ -15,6 +15,11 @@
   --muted: #5b4f55;
   --bg: #e6dde2;
 
+  /* O botão principal; as telas na identidade nova trocam (marca.css). */
+  --cta: var(--ocre);
+  --cta-texto: var(--ink);
+  --cta-borda: var(--ink);
+
   --surface-clay: #b13f16;
   --surface-hard: #39678c;
   --surface-grass: #778845;

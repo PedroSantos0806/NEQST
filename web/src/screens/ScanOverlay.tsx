@@ -158,7 +158,7 @@ export function ScanOverlay({
             flexShrink: 0,
             background: "transparent",
             color: "var(--chalk)",
-            border: "1.5px solid rgba(241,236,239,.4)",
+            border: "1.5px solid var(--chalk)",
             borderRadius: 10,
           }}
         >
@@ -167,7 +167,7 @@ export function ScanOverlay({
       </div>
 
       {methods.length > 1 && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", padding: 4, background: "rgba(241,236,239,.1)", borderRadius: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", padding: 4, background: "var(--green)", borderRadius: 10 }}>
           {(["qr", "nfc"] as const).map((option) => (
             <button
               key={option}
@@ -198,7 +198,7 @@ export function ScanOverlay({
             role="alert"
             style={{ flexGrow: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, textAlign: "center" }}
           >
-            <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 72, height: 72, borderRadius: "50%", background: "rgba(177,63,22,.18)", color: "var(--rust)" }}>
+            <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 72, height: 72, borderRadius: "50%", background: "var(--green)", color: "var(--ocre)" }}>
               <Warn size={36} />
             </span>
 
@@ -213,7 +213,7 @@ export function ScanOverlay({
               type="button"
               className="press"
               onClick={() => { setError(null); done.current = false; }}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minWidth: 220, minHeight: 56, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: 10, fontSize: 16, fontWeight: 800 }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minWidth: 220, minHeight: 56, background: "var(--cta)", color: "var(--cta-texto)", border: "2px solid var(--cta-borda)", borderRadius: 10, fontSize: 16, fontWeight: 800 }}
             >
               Tentar de novo
             </button>
@@ -232,7 +232,7 @@ export function ScanOverlay({
       <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22 }}>
         {method === "qr"
           ? (
-            <div style={{ position: "relative", width: 250, height: 250, borderRadius: 12, background: "#16211A", overflow: "hidden" }}>
+            <div style={{ position: "relative", width: 250, height: 250, borderRadius: 12, background: "var(--green)", overflow: "hidden" }}>
               <video
                 ref={videoRef}
                 muted
@@ -245,10 +245,10 @@ export function ScanOverlay({
                 height="130"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="rgba(241,236,239,.28)"
+                stroke="var(--chalk)"
                 strokeWidth="1.4"
                 aria-hidden="true"
-                style={{ position: "absolute", left: 60, top: 60 }}
+                style={{ position: "absolute", left: 60, top: 60, opacity: 0.3 }}
               >
                 <rect x="3" y="3" width="7" height="7" rx="1" />
                 <rect x="14" y="3" width="7" height="7" rx="1" />
@@ -289,7 +289,7 @@ export function ScanOverlay({
           <span style={{ fontSize: 14, lineHeight: 1.45, color: "var(--mauve)", maxWidth: 280 }}>{help}</span>
         </div>
 
-        <span style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", border: "1px solid rgba(241,236,239,.3)", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "var(--mauve)" }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", border: "1px solid var(--chalk)", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "var(--mauve)" }}>
           <span className="dot" style={{ background: "var(--ocre)" }} />
           {working ? "Conferindo que você está na quadra…" : `Procurando ${court.court.name}…`}
         </span>

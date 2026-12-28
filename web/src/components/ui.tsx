@@ -120,7 +120,7 @@ export function buttonStyle(tone: ButtonTone = "primary", disabled = false): CSS
     case "danger":
       return { ...base, background: "transparent", color: "var(--rust)", border: "1.5px solid rgba(177,63,22,.45)" };
     default:
-      return { ...base, background: "var(--ocre)", color: "var(--ink)", border: "2px solid var(--ink)" };
+      return { ...base, background: "var(--cta)", color: "var(--cta-texto)", border: "2px solid var(--cta-borda)" };
   }
 }
 
