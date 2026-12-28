@@ -29,9 +29,28 @@ Calculado pela fórmula da WCAG; não consta no guia. O mínimo AA é 4,5:1 para
 | Limão sobre verde claro | 3,0 | Só texto grande e ícones |
 | Limão sobre areia ou branco | 1,5 a 1,7 | Nunca em texto ou ícone |
 
+## Pisos e estados da quadra
+
+Decisão do time em 28/12/2026, complementar ao guia.
+
+| Piso | Cor |
+|---|---|
+| Saibro | Laranja, `--neqst-piso-saibro` |
+| Grama | Verde claro, `--neqst-piso-grama` |
+| Rápida | Azul `#39678C`, `--neqst-piso-rapida`. Só para piso; não está no guia |
+
+| Estado | Cor |
+|---|---|
+| Em jogo | Areia sobre verde escuro |
+| Sua vez | Limão sobre verde escuro |
+| Livre | Verde claro sobre areia |
+| Pausa | Laranja sobre verde escuro, só em número grande e ícone |
+
+O laranja é saibro e também pausa, então a pausa sempre leva o ícone e a palavra escrita. O limão em destaque é de "sua vez" e de quem é o próximo; botão comum não usa limão. A bolinha pode ser limão em fundo escuro, como no logo.
+
 ## Tipografia
 
-Outfit Medium (500), licença OFL, em [`fonte/`](fonte). É o único peso definido no guia.
+Outfit Medium (500), licença OFL, em [`fonte/`](fonte). É o único peso definido no guia. Vale também para o placar e o cronômetro, com algarismos de largura fixa (`font-variant-numeric: tabular-nums`).
 
 ## Logo
 
@@ -53,9 +72,8 @@ Outfit Medium (500), licença OFL, em [`fonte/`](fonte). É o único peso defini
 
 O guia não cobre os itens abaixo. Pergunte antes de decidir e registre aqui a decisão.
 
-- Cores de piso: saibro, rápida e grama.
-- Cores de estado: livre, em jogo, sua vez, pausa e erro.
-- Outros pesos da Outfit, escala de texto e fonte do placar e do cronômetro.
+- Cor de erro.
+- Outros pesos da Outfit e escala de texto.
 - Espaçamento, raios, sombras e componentes.
 
 ## Impressão

@@ -52,6 +52,7 @@ export default defineConfig(({ mode }) => {
       // por qualquer pessoa. Em desenvolvimento continuam ligados.
       sourcemap: mode !== "production",
     },
-    server: { port: 5173 },
+    // A marca (cores, fonte, logo) mora em ../marca, fora da raiz do Vite.
+    server: { port: 5173, fs: { allow: [".."] } },
   };
 });

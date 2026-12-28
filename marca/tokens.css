@@ -1,5 +1,5 @@
 /* Tokens da marca NEQST. Fonte: marca/guia-da-marca.pdf (17/12/2026).
-   Só entra aqui o que está no guia. Regras de uso: marca/README.md */
+   O que não vem do guia está marcado. Regras de uso: marca/README.md */
 
 @font-face {
   font-family: "Outfit";
@@ -16,6 +16,11 @@
   --neqst-areia: #f6f1e6;
   --neqst-limao: #95d800;
   --neqst-laranja: #ce5d35;
+
+  /* Pisos: decisão de 28/12/2026. O azul não faz parte do guia. */
+  --neqst-piso-saibro: var(--neqst-laranja);
+  --neqst-piso-grama: var(--neqst-verde-claro);
+  --neqst-piso-rapida: #39678c;
 
   --neqst-fonte: "Outfit", system-ui, sans-serif;
 }
