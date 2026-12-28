@@ -1,144 +1,262 @@
-import type { CSSProperties } from "react";
-import type { Racket as RacketColors } from "../lib/types";
+import { type ReactNode, useId } from "react";
+import { COR_DO_PISO, completa, luminancia, some } from "../lib/raquete";
+import type { Racket as RacketType } from "../lib/types";
 
-/** A raquete do protótipo, com as cores que o jogador escolhe no perfil. */
-export function Racket({
-  frame,
-  grip,
-  face = "#2F4629",
-  style,
-  className,
-  width = 64,
-  height = 22,
-  strung = false,
-}: RacketColors & {
-  face?: string;
-  style?: CSSProperties;
-  className?: string;
-  width?: number;
-  height?: number;
-  /** Traços finos no grip: só a prévia grande do perfil os mostra. */
-  strung?: boolean;
-}) {
-  const thin = strung ? 0.6 : 1;
+const ESCURO = "#0F271D";
+const AREIA = "#F6F1E6";
 
-  return (
-    <svg
-      width={width}
-      height={height}
-      viewBox="0 0 64 22"
-      aria-hidden="true"
-      style={style}
-      className={className}
-    >
-      <ellipse cx="16" cy="11" rx="13.5" ry="9" fill={face} stroke={frame} strokeWidth={strung ? 2.4 : 3} />
-      <path
-        d="M16 3v16M10 4.5v13M22 4.5v13M5 11h22M6.5 7h19M6.5 15h19"
-        stroke={grip}
-        strokeWidth={thin}
-        opacity={strung ? 0.85 : 0.8}
-      />
-      <path
-        d="M29 9l8 1.2v1.6L29 13"
-        fill="none"
-        stroke={frame}
-        strokeWidth={strung ? 2 : 2.4}
-        strokeLinejoin="round"
-      />
-      <rect x="37" y="8.4" width="23" height="5.2" rx="2" fill={grip} />
-      {strung && (
-        <path
-          d="M40 8.4l3 5.2M45 8.4l3 5.2M50 8.4l3 5.2M55 8.4l3 5.2"
-          stroke={face}
-          strokeWidth=".5"
-          opacity=".35"
-        />
-      )}
-      <rect x="59" y="8" width="3.5" height="6" rx="1" fill={frame} />
-    </svg>
-  );
+/**
+ * As medidas estão em milímetros, com o topo da cabeça em y = 0: uma
+ * raquete adulta tem 686 mm. É a proporção que faz o desenho parecer uma
+ * raquete, então mude o modelo por aqui e não esticando o SVG.
+ */
+const MODELO = {
+  classica: { a: 122, b: 158, ovo: 0.03, n: 2, aro: 15, angulo: 50, cabo: 462, pescoco: 15, cordas: [16, 19] },
+  potencia: { a: 136, b: 176, ovo: 0.1, n: 2.12, aro: 21, angulo: 47, cabo: 470, pescoco: 16, cordas: [16, 19] },
+  madeira: { a: 112, b: 142, ovo: 0, n: 2, aro: 20, angulo: 62, cabo: 440, pescoco: 14, cordas: [18, 20] },
+} as const;
+
+const PONTA = 686;
+
+type Medidas = (typeof MODELO)[keyof typeof MODELO];
+type Ponto = [number, number];
+
+const f = (n: number) => n.toFixed(1);
+
+/** Um ponto do aro. 0° à direita, 90° embaixo, 270° no topo. */
+function noAro(m: Medidas, graus: number, fora = 0): Ponto {
+  const t = (graus * Math.PI) / 180;
+  const a = m.a + fora;
+  const b = m.b + fora;
+  const e = 2 / m.n;
+  const curva = (v: number) => Math.sign(v) * Math.abs(v) ** e;
+  const y = b * curva(Math.sin(t));
+  return [a * curva(Math.cos(t)) * (1 - (m.ovo * y) / b), m.b + m.aro / 2 + y];
 }
 
-/** Rotação e deslocamento de cada raquete na pilha, como no protótipo. */
-export function stackStyle(index: number): CSSProperties {
-  const rotation = [-3, 2, -1, 3, -2][index % 5];
+function arco(m: Medidas, de: number, ate: number, fora = 0): string {
+  const passos = Math.max(8, Math.ceil(Math.abs(ate - de) / 4));
+  const pontos = Array.from({ length: passos + 1 }, (_, i) => noAro(m, de + ((ate - de) * i) / passos, fora));
+  return `M${pontos.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}`;
+}
+
+/** Cordas mais juntas no centro, como num encordoamento de verdade. */
+function espalha(n: number, raio: number): number[] {
+  return Array.from({ length: n }, (_, i) => {
+    const u = (i - (n - 1) / 2) / ((n - 1) / 2 + 0.55);
+    return raio * (0.86 * u + 0.14 * u ** 3);
+  });
+}
+
+/** O braço direito do coração: sai tangente ao aro e fecha no cabo. */
+function curvaDoBraco(m: Medidas): string {
+  const [x, y] = noAro(m, m.angulo);
+  const [x2, y2] = noAro(m, m.angulo + 1.15);
+  const [dx, dy] = [x2 - x, y2 - y];
+  const q = Math.hypot(dx, dy);
+  const r = m.cabo - y;
+  const fim = m.pescoco * 0.55;
+  return `C${f(x + (dx / q) * r * 0.42)} ${f(y + (dy / q) * r * 0.42)} ${f(fim)} ${f(m.cabo - r * 0.45)} ${f(fim)} ${m.cabo + 8}`;
+}
+
+/** O que cada modelo tem de fixo, calculado uma vez só. */
+function monta(m: Medidas, pequena: boolean) {
+  const centro = m.b + m.aro / 2;
+  const [verticais, horizontais] = pequena ? [6, 8] : m.cordas;
+  const [px, py] = noAro(m, m.angulo);
+  const curva = curvaDoBraco(m);
   return {
-    position: "absolute",
-    left: 10 + (index % 2) * 7,
-    top: 38 - index * 7,
-    width: 64,
-    height: 22,
-    display: "block",
-    transform: `rotate(${rotation}deg)`,
-    ["--r" as string]: `${rotation}deg`,
+    centro,
+    aro: `${arco(m, 0, 360)}Z`,
+    dentro: `${arco(m, 0, 360, -m.aro / 2 + 1)}Z`,
+    braco: arco(m, m.angulo - 24, m.angulo) + curva,
+    cunha: `M${f(px)} ${f(py)}${curva}H0V${f(py)}Z`,
+    cordas: [
+      ...espalha(verticais, m.a).map((x) => `M${f(x)} 0V${f(2 * centro)}`),
+      ...espalha(horizontais, m.b).map((y) => `M${-m.a} ${f(centro + y)}H${m.a}`),
+    ].join(""),
   };
 }
 
+const prontas = new Map<string, ReturnType<typeof monta>>();
+function pecas(modelo: RacketType["model"], pequena: boolean) {
+  const chave = `${modelo}${pequena}`;
+  let feita = prontas.get(chave);
+  if (!feita) prontas.set(chave, feita = monta(MODELO[modelo], pequena));
+  return feita;
+}
+
+/** Os trechos do aro na cor secundária: [de, até] em graus. */
+const TRECHOS: Partial<Record<RacketType["paint"], [number, number][]>> = {
+  ombros: [[205, 243], [297, 335]],
+  laterais: [[-18, 24], [156, 198]],
+  faixas: [196, 208, 220, 314, 326, 338].map((g) => [g, g + 6]),
+  metade: [[-90, 90]],
+  base: [[22, 158]],
+};
+
+/** A altura do antivibrador: a tela do perfil aproxima até aqui. */
+export const alturaDoAntivibrador = (modelo: RacketType["model"]) =>
+  pecas(modelo, false).centro + MODELO[modelo].b * 0.86;
+
+function Antivibrador({ tipo, cor, y, escala, contorno }: {
+  tipo: RacketType["damper"];
+  cor: string;
+  y: number;
+  escala: number;
+  contorno?: string;
+}) {
+  if (tipo === "sem") return null;
+  return (
+    <g transform={`translate(0 ${f(y)}) scale(${escala})`}>
+      {contorno && (tipo === "longo"
+        ? <rect x="-36" y="-7" width="72" height="14" rx="7" fill={contorno} />
+        : tipo === "quadrado"
+        ? <rect x="-12" y="-12" width="24" height="24" rx="6" fill={contorno} />
+        : <circle r={tipo === "anel" ? 13 : 12} fill={contorno} />)}
+      {tipo === "bolinha" && <circle r="9.5" fill={cor} />}
+      {tipo === "anel" && <circle r="8" fill="none" stroke={cor} strokeWidth="5" />}
+      {tipo === "quadrado" && <rect x="-9.5" y="-9.5" width="19" height="19" rx="4" fill={cor} />}
+      {tipo === "longo" && <rect x="-34" y="-5" width="68" height="10" rx="5" fill={cor} />}
+    </g>
+  );
+}
+
+/** O desenho, sem fundo: entra dentro de um <svg>. */
+export function RacketArt({ racket, fundo, pequena = false }: {
+  racket: RacketType;
+  fundo: string;
+  /** Menos cordas e sem as linhas do cabo: abaixo de uns 100 px. */
+  pequena?: boolean;
+}) {
+  const id = useId().replace(/\W/g, "");
+  const m = MODELO[racket.model];
+  const p = pecas(racket.model, pequena);
+  const { frame, accent, grip, strings, paint } = racket;
+  // Só fecha o vão entre os braços: mais largo que isso, cria um degrau.
+  const pescoco = m.pescoco * 0.55;
+  const contorno = luminancia(fundo) > 0.4 ? ESCURO : AREIA;
+  const corda = pequena ? 7 : 2.1;
+  const direito = paint === "metade" || paint === "base" ? accent : frame;
+  const esquerdo = paint === "base" ? accent : frame;
+  const cunha = paint === "lisa" || paint === "base" ? frame : accent;
+  const noPescoco = `M0 ${m.cabo - 34}H${f(pescoco)}V${m.cabo + 10}H0Z`;
+  const espelho = "scale(-1 1)";
+  const pintada = paint in TRECHOS || paint === "topo";
+
+  return (
+    <g fill="none">
+      <clipPath id={`d${id}`}><path d={p.dentro} /></clipPath>
+      <g clipPath={`url(#d${id})`}>
+        {some(strings, fundo) && <path d={p.cordas} stroke={contorno} strokeWidth={corda * 2} />}
+        <path d={p.cordas} stroke={strings} strokeWidth={corda} />
+      </g>
+
+      {(some(frame, fundo) || (pintada && some(accent, fundo))) && (
+        <g stroke={contorno} strokeWidth={m.aro + (pequena ? 14 : 7)}>
+          <path d={p.aro} />
+          <path d={p.braco} />
+          <path d={p.braco} transform={espelho} />
+        </g>
+      )}
+
+      {racket.model === "madeira" && (
+        // Coração maciço, como nas laminadas. O recorte o deixa abaixo do aro.
+        <>
+          <clipPath id={`c${id}`}><rect x="-200" y={f(2 * m.b + m.aro / 2)} width="400" height="400" /></clipPath>
+          <g clipPath={`url(#c${id})`} fill={cunha}>
+            <path d={p.cunha} />
+            <path d={p.cunha} transform={espelho} />
+          </g>
+        </>
+      )}
+
+      <g strokeWidth={m.aro}>
+        <path d={p.braco} stroke={direito} />
+        <path d={p.braco} stroke={esquerdo} transform={espelho} />
+        <path d={noPescoco} fill={direito} />
+        <path d={noPescoco} fill={esquerdo} transform={espelho} />
+        <path d={p.aro} stroke={frame} />
+        {TRECHOS[paint]?.map(([de, ate]) => <path key={de} d={arco(m, de, ate)} stroke={accent} />)}
+        {paint === "topo" && <path d={arco(m, 222, 318, m.aro * 0.18)} stroke={accent} strokeWidth={m.aro * 0.66} />}
+        {paint === "filete" && <path d={p.aro} stroke={accent} strokeWidth={m.aro * 0.3} />}
+      </g>
+
+      {some(grip, fundo) && (
+        <path d={`M-21 ${m.cabo + 4}H21V${PONTA - 14}H-21Z`} fill={contorno} />
+      )}
+      <Cabo m={m} cor={grip} detalhe={accent} pequena={pequena} />
+      <Antivibrador
+        tipo={racket.damper}
+        cor={racket.damper_color}
+        y={p.centro + m.b * (pequena ? 0.8 : 0.86)}
+        escala={pequena ? 2 : 1}
+        contorno={some(racket.damper_color, fundo) ? contorno : undefined}
+      />
+    </g>
+  );
+}
+
+function Cabo({ m, cor, detalhe, pequena }: { m: Medidas; cor: string; detalhe: string; pequena: boolean }) {
+  const meio = 17.5;
+  const voltas: string[] = [];
+  for (let y = m.cabo + 22; y < PONTA - 24; y += 17) voltas.push(`M${-meio} ${y + 13}L${meio} ${y}`);
+
+  return (
+    <>
+      <path d={`M${-meio} ${m.cabo + 6}H${meio}V${PONTA - 10}H${-meio}Z`} fill={cor} />
+      {!pequena && (
+        <path d={voltas.join("")} stroke={luminancia(cor) > 0.25 ? ESCURO : AREIA} strokeWidth="2" />
+      )}
+      <rect x={-meio - 1.5} y={m.cabo - 2} width={2 * meio + 3} height="13" rx="3" fill={detalhe} />
+      <path
+        d={`M${-meio} ${PONTA - 16}H${meio}l4.5 13q0 3 -3.5 3H${-meio - 1}q-3.5 0 -3.5 -3Z`}
+        fill={detalhe}
+      />
+    </>
+  );
+}
+
 /**
- * A pilha de raquetes — a metáfora física da fila: cada time deixa a
- * sua, e a sua fica por cima das que chegaram antes. A moldura é a do
- * protótipo: 88×66, fundo de quadra e a linha da rede embaixo.
+ * A raquete num quadrado, sobre o piso que o jogador escolheu: na fila e
+ * nas opções do perfil. Sem conta, a neutra sobre verde escuro.
  */
-export function RacketStack({
-  rackets,
-  more,
-  highlightLast = false,
-  face = "#2F4629",
-  label,
-}: {
-  rackets: RacketColors[];
-  more: number;
-  highlightLast?: boolean;
-  face?: string;
-  label?: string;
+export function Racket({ racket, tamanho = 48, inteira = false, className }: {
+  racket: Partial<RacketType> | null;
+  tamanho?: number;
+  inteira?: boolean;
+  className?: string;
+}) {
+  const dela = completa(racket);
+  const fundo = racket?.frame ? COR_DO_PISO[dela.court] : ESCURO;
+  return (
+    <Quadro fundo={fundo} largura={tamanho} altura={tamanho} caixa="-190 -190 380 380" className={className}>
+      <g transform={inteira ? "rotate(35) scale(.55) translate(0 -343)" : "rotate(35) translate(0 -170)"}>
+        <RacketArt racket={dela} fundo={fundo} pequena={tamanho < 100} />
+      </g>
+    </Quadro>
+  );
+}
+
+export function Quadro({ fundo, largura, altura, caixa, className, children }: {
+  fundo: string;
+  largura: number | string;
+  altura: number | string;
+  caixa: string;
+  className?: string;
+  children: ReactNode;
 }) {
   return (
-    <div
-      role="img"
-      aria-label={
-        label ??
-        (more > 0
-          ? `Pilha com as ${rackets.length} raquetes à sua frente, mais ${more} antes delas`
-          : `Pilha com ${rackets.length} raquetes, a sua no topo`)
-      }
-      style={{
-        position: "relative",
-        flexShrink: 0,
-        width: 88,
-        height: 66,
-        background: face,
-        borderRadius: 8,
-        overflow: "hidden",
-        border: "1px solid rgba(241,236,239,.2)",
-      }}
+    <svg
+      width={largura}
+      height={altura}
+      viewBox={caixa}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      className={className ? `rq ${className}` : "rq"}
+      style={{ background: fundo }}
     >
-      <span style={{ position: "absolute", left: 6, right: 6, bottom: 5, height: 2, background: "rgba(241,236,239,.35)" }} />
-      {rackets.map((racket, index) => (
-        <span
-          key={index}
-          className={highlightLast && index === rackets.length - 1 ? "drop" : undefined}
-          style={stackStyle(index)}
-        >
-          <Racket frame={racket.frame} grip={racket.grip} face={face} />
-        </span>
-      ))}
-      {more > 0 && (
-        <span
-          style={{
-            position: "absolute",
-            top: 4,
-            right: 4,
-            padding: "1px 5px",
-            background: "var(--chalk)",
-            color: "var(--ink)",
-            borderRadius: 4,
-            fontSize: 10,
-            fontWeight: 800,
-          }}
-        >
-          +{more}
-        </span>
-      )}
-    </div>
+      {children}
+    </svg>
   );
 }

@@ -617,3 +617,175 @@ body:has(.marca) #root {
   font-size: 20px;
   line-height: 1;
 }
+
+/* ---------- raquete ---------- */
+.rq {
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 4px;
+}
+
+.mr {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Fica à vista enquanto a pessoa rola as cores. */
+.mr-palco {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 280px;
+  padding: 8px 0;
+  background: var(--neqst-areia);
+}
+
+.mr-palco .rq {
+  border-radius: 6px;
+}
+
+.mr-camera {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mr-abas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mr-abas button {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 2px solid var(--neqst-verde-escuro);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.mr-abas button[aria-pressed="true"] {
+  background: var(--neqst-verde-escuro);
+  color: var(--neqst-areia);
+}
+
+.mr-opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+
+.mr-opcoes.quatro {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mr-opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.mr-opcao .rq {
+  width: 100%;
+  max-width: 72px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+
+.mr-opcao[aria-pressed="true"] .rq {
+  outline: 3px solid var(--neqst-verde-escuro);
+  outline-offset: 2px;
+}
+
+.mr-cores {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mr-cores > div {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mr-cores button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--neqst-verde-escuro);
+  border-radius: 6px;
+}
+
+.mr-cores button[aria-pressed="true"] {
+  outline: 3px solid var(--neqst-verde-escuro);
+  outline-offset: 1px;
+}
+
+/* ---------- conta ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 2px solid var(--neqst-verde);
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font-family: inherit;
+  font-size: 17px;
+}
+
+.pf-linhas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pf-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+
+.pf-linha .nota {
+  margin-left: auto;
+  text-align: right;
+}
+
+.pf-linha svg {
+  flex: 0 0 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-camera {
+    transition: none;
+  }
+}
