@@ -141,7 +141,9 @@ body:has(.marca) #root {
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  padding: 0;
+  /* A folga do ícone fica para fora: a seta encosta na margem da tela. */
+  margin-left: -6px;
+  padding: 0 12px 0 0;
   border: 0;
   background: transparent;
   color: inherit;

@@ -148,7 +148,6 @@ export function Profile() {
   }
   if (!data) return <Marca><Loading what="Carregando perfil" /></Marca>;
 
-  const queued = data.active_entries.length > 0;
   const { stats } = data;
 
   return (
@@ -161,7 +160,6 @@ export function Profile() {
           tem de estar sempre aqui.
         */}
         <Topo
-          esperando={queued}
           volta={parkId ? { para: `/parque/${parkId}`, texto: "Quadras" } : { para: "/", texto: "Parques" }}
         />
 

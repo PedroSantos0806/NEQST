@@ -14,7 +14,8 @@ export function Marca({ children }: { children: ReactNode }) {
 }
 
 /**
- * O topo do app.
+ * O topo do app: o canto esquerdo é do símbolo ou da volta, nunca dos
+ * dois. Com os dois, a seta saía do alinhamento do resto da tela.
  *
  * A bolinha do símbolo acompanha a pessoa: laranja enquanto espera em
  * alguma fila, limão em jogo ou fora dela. `esperando` é a resposta de
@@ -37,13 +38,14 @@ export function Topo({
 
   return (
     <header className="topo">
-      <img src={esperando || vaga ? naFila : simbolo} alt="Neqst" />
-      {volta && (
-        <button type="button" className="press topo-volta" onClick={() => navigate(volta.para)}>
-          <ChevronLeft size={20} />
-          {volta.texto}
-        </button>
-      )}
+      {volta
+        ? (
+          <button type="button" className="press topo-volta" onClick={() => navigate(volta.para)}>
+            <ChevronLeft size={20} />
+            {volta.texto}
+          </button>
+        )
+        : <img src={esperando || vaga ? naFila : simbolo} alt="Neqst" />}
       <span className="topo-fim">{children}</span>
       {nome && (
         <button
