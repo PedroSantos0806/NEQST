@@ -79,9 +79,7 @@ supabase/
 
 ## Identidade visual
 
-- Cores: verde-floresta `#2F4629` (estrutura), quase-preto `#0A0E0B` (texto), malva claro `#E6DDE2` (fundo), ocre `#C49051` (ação/destaque). Apoio: sálvia `#74B69D`, azul névoa `#6D9CB7`.
-- Tipografia: Bebas Neue (títulos, números, totais de coluna) + Archivo (texto).
-- Cantos 8–12 px, sem gradiente, sem sombra pesada. Números grandes estilo placar.
+Segue o guia da marca em [`../marca/README.md`](../marca/README.md): cores de `marca/tokens.css`, fonte Outfit e logo de `marca/logo/`. O `src/index.css` ainda está na paleta anterior (malva, ocre, Bebas Neue e Archivo) até ser migrado.
 
 ---
 

@@ -1,0 +1,21 @@
+/* Tokens da marca NEQST. Fonte: marca/guia-da-marca.pdf (17/12/2026).
+   Só entra aqui o que está no guia. Regras de uso: marca/README.md */
+
+@font-face {
+  font-family: "Outfit";
+  src: url("./fonte/Outfit-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --neqst-verde-escuro: #0f271d;
+  --neqst-verde: #173f2e;
+  --neqst-verde-claro: #2c7a50;
+  --neqst-areia: #f6f1e6;
+  --neqst-limao: #95d800;
+  --neqst-laranja: #ce5d35;
+
+  --neqst-fonte: "Outfit", system-ui, sans-serif;
+}
