@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { adminUpsertCourt, adminUpsertPark } from "../lib/api";
-import { buttonStyle, fieldStyle } from "../components/ui";
-import { Check, SurfaceIcon } from "../components/icons";
+import { Check } from "../components/icons";
 import { MapPicker, type MapPosition } from "../components/MapPicker";
-import { SURFACE_COLOR, surfaceTextColor } from "../lib/format";
+import { Piso } from "../components/Topo";
+import { PISO_COLOR } from "../lib/format";
 import { LIMITS, rangeHint, readNumber } from "../lib/limits";
 import type { AdminCourt, AdminPark } from "../lib/types";
 
@@ -16,13 +16,35 @@ import type { AdminCourt, AdminPark } from "../lib/types";
  * do cadastro muda; lá ficou a navegação, a listagem e o QR.
  */
 
-const SURFACES = [
+const SURFACES: { value: AdminCourt["surface"]; label: string }[] = [
   { value: "clay", label: "Saibro" },
   { value: "hard", label: "Rápida" },
   { value: "grass", label: "Grama" },
 ];
 
-export const field = fieldStyle();
+/** Escolher um entre poucos: as seções da administração, o piso, o período. */
+export function Abas<T extends string | number>({ rotulo, atual, opcoes, onPick }: {
+  rotulo: string;
+  atual: T;
+  opcoes: (readonly [T, React.ReactNode])[];
+  onPick: (valor: T) => void;
+}) {
+  return (
+    <div className="ad-abas" role="group" aria-label={rotulo}>
+      {opcoes.map(([valor, texto]) => (
+        <button
+          key={valor}
+          type="button"
+          className="press"
+          aria-pressed={atual === valor}
+          onClick={() => onPick(valor)}
+        >
+          {texto}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function Field({
   label,
@@ -34,10 +56,10 @@ export function Field({
   hint?: string;
 }) {
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 700 }}>
+    <label className="ad-campo">
       {label}
       {children}
-      {hint && <span style={{ fontWeight: 500, color: "var(--muted)" }}>{hint}</span>}
+      {hint && <span className="nota">{hint}</span>}
     </label>
   );
 }
@@ -57,10 +79,10 @@ function Group({
   hint?: string;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-      <span style={{ fontSize: 12, fontWeight: 700 }}>{label}</span>
+    <div className="ad-campo">
+      <span>{label}</span>
       {children}
-      {hint && <span style={{ fontSize: 12, color: "var(--muted)" }}>{hint}</span>}
+      {hint && <span className="nota">{hint}</span>}
     </div>
   );
 }
@@ -117,19 +139,19 @@ export function ParkForm({
   }
 
   return (
-    <div className="fade" style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, background: "var(--bg)", border: "1.5px solid var(--green)", borderRadius: 10 }}>
-      <span className="bb" style={{ fontSize: 20, lineHeight: 1, color: "var(--green)" }}>
+    <div className="fade ad-form">
+      <span className="ct-titulo">
         {park ? "Editar parque" : "Novo parque"}
       </span>
 
       <Field label="Nome">
-        <input value={name} onChange={(e) => setName(e.target.value)} style={field} />
+        <input value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
       <Field label="Bairro / região" hint="Aparece sob o nome na lista.">
-        <input value={district} onChange={(e) => setDistrict(e.target.value)} style={field} />
+        <input value={district} onChange={(e) => setDistrict(e.target.value)} />
       </Field>
       <Field label="Cidade">
-        <input value={city} onChange={(e) => setCity(e.target.value)} style={field} />
+        <input value={city} onChange={(e) => setCity(e.target.value)} />
       </Field>
 
       <Field label="Endereço" hint="Rua e número da entrada do parque. É a referência de quem vai chegar.">
@@ -139,7 +161,7 @@ export function ParkForm({
           placeholder="Av. Exemplo, 1000 — Bairro"
           autoComplete="off"
           maxLength={200}
-          style={field}
+         
         />
       </Field>
 
@@ -153,13 +175,13 @@ export function ParkForm({
         />
       </Group>
 
-      {error && <p role="alert" style={{ margin: 0, fontSize: 12, color: "var(--rust)" }}>{error}</p>}
+      {error && <p role="alert" className="aviso">{error}</p>}
 
-      <div style={{ display: "flex", gap: 8 }}>
-        <button type="button" className="press" onClick={onCancel} style={{ ...buttonStyle("ghost"), minHeight: 42, fontSize: 13 }}>
+      <div className="bt-par">
+        <button type="button" className="press bt contorno" onClick={onCancel}>
           Cancelar
         </button>
-        <button type="button" className="press" disabled={busy} onClick={() => void save()} style={{ ...buttonStyle("primary", busy), minHeight: 42, fontSize: 13 }}>
+        <button type="button" className="press bt" disabled={busy} onClick={() => void save()}>
           {busy ? "Salvando…" : "Salvar"}
         </button>
       </div>
@@ -251,50 +273,32 @@ export function CourtForm({
   }
 
   return (
-    <div className="fade" style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, background: "var(--bg)", border: "1.5px solid var(--green)", borderRadius: 10 }}>
-      <span className="bb" style={{ fontSize: 20, lineHeight: 1, color: "var(--green)" }}>
+    <div className="fade ad-form">
+      <span className="ct-titulo">
         {court ? "Editar quadra" : `Nova quadra${nextNumber ? ` · nº ${nextNumber}` : ""}`}
       </span>
 
       <Field label="Nome" hint={court ? undefined : "Em branco, vira “Quadra 0N”."}>
-        <input value={name} onChange={(e) => setName(e.target.value)} style={field} />
+        <input value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
 
-      <Field label="Piso">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
-          {SURFACES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className="press"
-              onClick={() => setSurface(option.value as AdminCourt["surface"])}
-              aria-pressed={surface === option.value}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 5,
-                minHeight: 44,
-                borderRadius: 8,
-                fontSize: 12,
-                fontWeight: 700,
-                background: surface === option.value ? SURFACE_COLOR[option.value] : "var(--chalk)",
-                color: surface === option.value ? surfaceTextColor(option.value) : "var(--ink)",
-                border: surface === option.value ? "2px solid var(--ink)" : "1.5px solid rgba(47,70,41,.25)",
-              }}
-            >
-              <SurfaceIcon surface={option.value} size={12} />
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </Field>
+      <Group label="Piso">
+        <Abas
+          rotulo="Piso"
+          atual={surface}
+          opcoes={SURFACES.map(({ value, label }) => [
+            value,
+            <Piso key={value} cor={PISO_COLOR[value]}>{label}</Piso>,
+          ])}
+          onPick={setSurface}
+        />
+      </Group>
 
       <Field
         label="Slot de jogo (minutos)"
         hint={`É o relógio que dispara a próxima da fila. ${rangeHint(LIMITS.slotMinutes)}`}
       >
-        <input value={slot} onChange={(e) => setSlot(e.target.value)} inputMode="numeric" style={field} />
+        <input value={slot} onChange={(e) => setSlot(e.target.value)} inputMode="numeric" />
       </Field>
 
       <Field
@@ -302,7 +306,7 @@ export function CourtForm({
         hint={"Depois de chamado, o grupo tem esse tempo para escanear a quadra. Passou, a vez é "
           + `do próximo. Padrão: 2. ${rangeHint(LIMITS.callWindowMinutes)}`}
       >
-        <input value={tolerance} onChange={(e) => setTolerance(e.target.value)} inputMode="decimal" style={field} />
+        <input value={tolerance} onChange={(e) => setTolerance(e.target.value)} inputMode="decimal" />
       </Field>
 
       <Field label="Endereço de referência" hint="Onde se chega de carro. Em parque grande não é onde fica a quadra — para isso é o mapa abaixo.">
@@ -312,13 +316,13 @@ export function CourtForm({
           placeholder="Av. Exemplo, 1000 — Bairro"
           autoComplete="off"
           maxLength={200}
-          style={field}
+         
         />
       </Field>
 
       <Group
         label="Onde exatamente fica a quadra"
-        hint="O ponto vermelho é a entrada do parque; o círculo é o raio do check-in."
+        hint="O ponto laranja é a entrada do parque; o círculo é o raio do check-in."
       >
         <MapPicker
           latitude={position?.latitude ?? null}
@@ -336,24 +340,16 @@ export function CourtForm({
           ? "Piloto sem nada na placa: a primeira pessoa com o app abre a fila e os próximos entram pelo QR na tela dela. A distância fica sempre ligada."
           : "Pelo QR impresso na placa ou pelo totem NFC."}
       >
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-          {([["fixed_qr", "QR da placa"], ["host", "Anfitrião (piloto)"]] as const).map(([value, text]) => (
-            <button
-              key={value}
-              type="button"
-              className="press"
-              aria-pressed={mode === value}
-              onClick={() => setMode(value)}
-              style={{ minHeight: 44, borderRadius: 8, fontSize: 12, fontWeight: 700, background: mode === value ? "var(--green)" : "var(--chalk)", color: mode === value ? "var(--chalk)" : "var(--ink)", border: mode === value ? "2px solid var(--ink)" : "1.5px solid rgba(47,70,41,.25)" }}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
+        <Abas
+          rotulo="Como se entra na fila"
+          atual={mode}
+          opcoes={[["fixed_qr", "QR da placa"], ["host", "Anfitrião (piloto)"]]}
+          onPick={setMode}
+        />
         {court?.queue_mode === "host" && mode === "fixed_qr" && court.host_session_open && (
-          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--rust)" }}>
-            Há uma fila aberta agora. Ao salvar, ela fecha, e os grupos sem app saem dela — quem tem o app continua.
-          </span>
+          <p className="aviso">
+            Há uma fila aberta agora. Ao salvar, ela fecha, e os grupos sem app saem dela. Quem tem o app continua.
+          </p>
         )}
       </Group>
 
@@ -368,12 +364,12 @@ export function CourtForm({
             hint={"Distância máxima da quadra para a leitura do QR valer. O padrão é 1000. "
               + rangeHint(LIMITS.maxDistanceMeters)}
           >
-            <input value={radius} onChange={(e) => setRadius(e.target.value)} inputMode="numeric" style={field} />
+            <input value={radius} onChange={(e) => setRadius(e.target.value)} inputMode="numeric" />
           </Field>
         )
         : (
-          <p style={{ margin: 0, padding: "10px 12px", background: "rgba(177,63,22,.1)", border: "1.5px solid var(--rust)", borderRadius: 8, fontSize: 12, lineHeight: 1.45, color: "var(--rust)" }}>
-            <strong>Esta quadra aceita leitura de qualquer lugar.</strong> Serve para o time
+          <p className="aviso">
+            Esta quadra aceita leitura de qualquer lugar. Serve para o time
             testar sem sair da mesa. Ligue de volta antes de abrir a quadra ao público — é esta
             verificação que impede alguém de entrar na fila de casa.
           </p>
@@ -382,13 +378,13 @@ export function CourtForm({
       <Toggle label="Tem tag NFC" checked={nfc} onChange={setNfc} />
       {court && <Toggle label="Quadra ativa" checked={active} onChange={setActive} />}
 
-      {error && <p role="alert" style={{ margin: 0, fontSize: 12, color: "var(--rust)" }}>{error}</p>}
+      {error && <p role="alert" className="aviso">{error}</p>}
 
-      <div style={{ display: "flex", gap: 8 }}>
-        <button type="button" className="press" onClick={onCancel} style={{ ...buttonStyle("ghost"), minHeight: 42, fontSize: 13 }}>
+      <div className="bt-par">
+        <button type="button" className="press bt contorno" onClick={onCancel}>
           Cancelar
         </button>
-        <button type="button" className="press" disabled={busy} onClick={() => void save()} style={{ ...buttonStyle("primary", busy), minHeight: 42, fontSize: 13 }}>
+        <button type="button" className="press bt" disabled={busy} onClick={() => void save()}>
           {busy ? "Salvando…" : "Salvar"}
         </button>
       </div>
@@ -408,28 +404,13 @@ export function Toggle({
   return (
     <button
       type="button"
-      className="press"
+      className="press ad-chave"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        minHeight: 44,
-        padding: "0 12px",
-        background: "var(--chalk)",
-        border: "1.5px solid rgba(47,70,41,.25)",
-        borderRadius: 8,
-        fontSize: 13,
-        fontWeight: 600,
-        color: "var(--ink)",
-      }}
     >
       {label}
-      <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 28, height: 28, borderRadius: 6, background: checked ? "var(--green)" : "transparent", border: checked ? "none" : "1.5px solid rgba(47,70,41,.35)", color: "var(--chalk)" }}>
-        {checked && <Check size={16} />}
-      </span>
+      <span>{checked && <Check size={20} />}</span>
     </button>
   );
 }

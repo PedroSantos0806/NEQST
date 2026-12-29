@@ -13,8 +13,7 @@ import { mmss } from "../lib/format";
 import { useRelogio } from "../hooks/useRelogio";
 import { forgetParty, rememberParty, savedParty } from "../lib/party";
 import type { PartyScreen, ScanResult, TotemQueueRow, TotemState } from "../lib/types";
-import simboloNaFila from "../../../marca/logo/svg/simbolo-verde-e-laranja.svg";
-import simbolo from "../../../marca/logo/svg/simbolo-verde-e-limao.svg";
+import { Logo } from "../components/Logo";
 import "../../../marca/tokens.css";
 import "./fila.css";
 
@@ -114,7 +113,7 @@ function Tela({
   return (
     <div className="fila">
       <div className="fila-topo">
-        <img src={naFila ? simboloNaFila : simbolo} alt="Neqst" />
+        <Logo so="simbolo" naFila={naFila} />
         {onde && <span>{onde}</span>}
       </div>
       {children}

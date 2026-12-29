@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { hostInviteOpened, scanCourt } from "../lib/api";
 import { getPosition, LocationError } from "../lib/geo";
-import { ErrorState, Loading, buttonStyle } from "../components/ui";
+import { Marca } from "../components/Topo";
+import { ErrorState, Loading } from "../components/ui";
 import { visitorId } from "../lib/install";
 
 /**
@@ -109,14 +110,16 @@ export function ScanLanding() {
 
   if (error) {
     return (
-      <div style={{ padding: "40px 18px" }}>
-        <ErrorState title={error.title} detail={error.detail} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
-        <button type="button" className="press" onClick={() => navigate("/")} style={{ ...buttonStyle("ghost"), marginTop: 12 }}>
-          Ver os parques
-        </button>
-      </div>
+      <Marca>
+        <div className="pg">
+          <ErrorState title={error.title} detail={error.detail} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
+          <button type="button" className="press bt contorno" onClick={() => navigate("/")}>
+            Ver os parques
+          </button>
+        </div>
+      </Marca>
     );
   }
 
-  return <Loading what="Confirmando que você está na quadra" />;
+  return <Marca><Loading what="Confirmando que você está na quadra" /></Marca>;
 }

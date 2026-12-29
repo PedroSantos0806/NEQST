@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { Pin, Search } from "./icons";
-import { buttonStyle } from "./ui";
 import { AddressResults } from "./map/AddressResults";
 import { CoordinateFields } from "./map/CoordinateFields";
 import { NO_POSITION, PIN_ZOOM, useLeafletMap, type MapPosition } from "./map/useLeafletMap";
@@ -115,38 +114,13 @@ export function MapPicker({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div
-        style={{
-          position: "relative",
-          height,
-          overflow: "hidden",
-          background: "var(--mauve)",
-          border: "1.5px solid rgba(47,70,41,.3)",
-          borderRadius: 10,
-        }}
-      >
+    <div className="mapa">
+      <div className="mapa-caixa" style={{ height }}>
         <div ref={host} style={{ position: "absolute", inset: 0 }} aria-label="Mapa da posição" />
         {!broken && <CenterPin marked={marked} />}
 
         {(broken || tilesBroken) && (
-          <p
-            style={{
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              margin: 0,
-              padding: 16,
-              zIndex: 600,
-              background: "rgba(230,221,226,.92)",
-              fontSize: 12,
-              lineHeight: 1.5,
-              textAlign: "center",
-              color: "var(--muted)",
-            }}
-          >
+          <p className="mapa-falha">
             {broken
               ? "O mapa não carregou. Use a minha localização ou digite as coordenadas abaixo — o cadastro funciona sem ele."
               : "Os blocos do mapa não carregaram (rede). O alfinete continua valendo: use a localização ou as coordenadas abaixo."}
@@ -154,40 +128,37 @@ export function MapPicker({
         )}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+      <div className="ad-botoes">
         <button
           type="button"
-          className="press"
+          className="press bt contorno curto"
           disabled={busy !== null}
           onClick={() => void useMyLocation()}
-          style={{ ...buttonStyle("ghost", busy !== null), minHeight: 40, fontSize: 12 }}
         >
           {busy === "gps" ? "Localizando…" : subject === "parque" ? "Estou no parque" : "Estou na quadra"}
         </button>
         <button
           type="button"
-          className="press"
+          className="press bt contorno curto"
           disabled={busy === "gps" || (busy === null && !searchable)}
           onClick={() => {
             if (busy === "search") searching.current?.abort();
             else void findAddress();
           }}
           title={searchable ? undefined : "Escreva o endereço acima primeiro"}
-          style={{ ...buttonStyle("ghost", busy === "gps" || (busy === null && !searchable)), minHeight: 40, fontSize: 12 }}
         >
-          {busy !== "search" && <Search size={14} />}
+          {busy !== "search" && <Search size={20} />}
           {busy === "search" ? "Cancelar busca" : "Buscar endereço"}
         </button>
       </div>
 
       {(reference || hasCircle) && (
-        <div style={{ display: "grid", gridTemplateColumns: reference ? "1fr 1fr" : "1fr", gap: 8 }}>
+        <div className="ad-botoes">
           {reference && (
             <button
               type="button"
-              className="press"
+              className="press bt contorno curto"
               onClick={() => goTo({ latitude: reference.latitude, longitude: reference.longitude }, PIN_ZOOM - 1)}
-              style={{ ...buttonStyle(marked ? "ghost" : "dark"), minHeight: 36, fontSize: 12 }}
             >
               {/*
                 Quadra que fica mesmo na entrada do parque continua a um
@@ -204,10 +175,9 @@ export function MapPicker({
           */}
           <button
             type="button"
-            className="press"
+            className="press bt contorno curto"
             disabled={!hasCircle}
             onClick={frameRadius}
-            style={{ ...buttonStyle("ghost", !hasCircle), minHeight: 36, fontSize: 12 }}
           >
             Ver o raio inteiro
           </button>
@@ -222,7 +192,7 @@ export function MapPicker({
         />
       )}
 
-      <p style={{ margin: 0, fontSize: 11, lineHeight: 1.45, color: "var(--muted)" }}>
+      <p className="nota">
         {marked
           ? <>Alfinete em <strong>{latitude.toFixed(6)}, {longitude.toFixed(6)}</strong>. Arraste o mapa para ajustar. </>
           : <>Ainda <strong>sem alfinete</strong>: arraste o mapa até {subject === "parque" ? "o parque" : "a quadra"}. </>}
@@ -231,7 +201,7 @@ export function MapPicker({
           : "É esta posição que o check-in compara com a do jogador."}
       </p>
 
-      {error && <p role="alert" style={{ margin: 0, fontSize: 12, color: "var(--rust)" }}>{error}</p>}
+      {error && <p role="alert" className="aviso">{error}</p>}
 
       <CoordinateFields latitude={latitude} longitude={longitude} onApply={goTo} />
     </div>
@@ -247,50 +217,9 @@ export function MapPicker({
  */
 function CenterPin({ marked }: { marked: boolean }) {
   return (
-    <div
-      aria-hidden="true"
-      style={{
-        position: "absolute",
-        left: "50%",
-        top: "50%",
-        transform: "translate(-50%, -50%)",
-        pointerEvents: "none",
-        zIndex: 500,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-      }}
-    >
-      <span
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 34,
-          height: 34,
-          marginBottom: 2,
-          background: marked ? "var(--ink)" : "rgba(10,14,11,.25)",
-          color: marked ? "var(--ocre)" : "var(--chalk)",
-          border: marked ? "2px solid var(--chalk)" : "2px dashed var(--chalk)",
-          borderRadius: "50% 50% 50% 4px",
-          transform: "rotate(-45deg)",
-          boxShadow: marked ? "0 3px 8px rgba(10,14,11,.4)" : "none",
-        }}
-      >
-        <span style={{ display: "flex", transform: "rotate(45deg)" }}>
-          <Pin size={17} />
-        </span>
-      </span>
-      <span
-        style={{
-          width: 6,
-          height: 6,
-          marginTop: 12,
-          background: marked ? "var(--ink)" : "transparent",
-          border: marked ? "1.5px solid var(--chalk)" : "1.5px dashed var(--chalk)",
-          borderRadius: "50%",
-        }}
-      />
+    <div aria-hidden="true" className={marked ? "mapa-pino marcado" : "mapa-pino"}>
+      <span><Pin size={20} /></span>
+      <i />
     </div>
   );
 }

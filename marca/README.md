@@ -64,9 +64,22 @@ Outfit Medium (500), licença OFL, em [`fonte/`](fonte). É o único peso defini
 | Uma cor: branco | Verde escuro | `logo-branco`, `simbolo-branco` |
 | Uma cor: preto | Branco | `logo-preto`, `simbolo-preto` |
 
+### Logo completo ou símbolo
+
+Decisão do time em 29/12/2026, complementar ao guia.
+
+| Situação | O que usar | Onde está |
+|---|---|---|
+| A marca está sozinha, sem outro texto na linha | Logo completo, com pelo menos 100 px | Tela inicial, login, e-mails, capa de slide, produtos |
+| Divide a linha com outro texto, ou o espaço é pequeno | Símbolo | Totem e fila no celular (ao lado do nome da quadra), rodapé de slide |
+| A plataforma pede um quadrado | Arquivos de `icone/` | Ícone do app, favicon, notificação |
+| A tela tem seta de voltar, ou é folha, aviso ou diálogo | Nenhum | Parque, quadra, perfil, administração |
+
+Uma vez por tela, sempre no canto superior esquerdo. Logo completo e símbolo nunca aparecem juntos. No app, use o componente `Logo` (`web/src/components/Logo.tsx`).
+
 ### A bolinha como status, só no app
 
-Decisão do time em 28/12/2026, complementar ao guia. No símbolo do topo do app, a bolinha acompanha a pessoa. O símbolo aparece só nas telas sem seta de voltar; com a seta, o canto esquerdo é dela.
+Decisão do time em 28/12/2026, complementar ao guia. No símbolo do topo do app, a bolinha acompanha a pessoa. No logo completo, a bolinha muda do mesmo jeito.
 
 | Situação | Bolinha | Arquivo |
 |---|---|---|
