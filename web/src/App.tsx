@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { Parks } from "./screens/Parks";
 import { Park } from "./screens/Park";
@@ -12,6 +12,7 @@ import { ErrorState, Loading } from "./components/ui";
 import { useAuth } from "./hooks/useAuth";
 import { useMe } from "./hooks/useMe";
 import { rememberAfterLogin } from "./lib/after-login";
+import { atualizaSeHouver } from "./lib/versao";
 import type { ReactElement } from "react";
 
 // A administração não interessa a quem só quer jogar: fica num pedaço
@@ -95,6 +96,9 @@ function QrToFila() {
 }
 
 export function App() {
+  const { pathname } = useLocation();
+  useEffect(atualizaSeHouver, [pathname]);
+
   return (
     <Routes>
       <Route path="/entrar" element={<Login />} />

@@ -455,7 +455,7 @@ function TotemPanel({
       </p>
 
       {fresh && link && (
-        <div className="ad-link">
+        <div className="ad-link" data-segura>
           <span>Abra este link no totem: ele aparece uma única vez.</span>
           <code>{link}</code>
           <button type="button" className="press bt contorno curto" onClick={() => void copy()}>

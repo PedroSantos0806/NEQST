@@ -10,7 +10,7 @@
 
 // Troque o número quando um arquivo de /icons/ mudar: eles não têm hash no
 // nome, e quem já instalou ficaria com o antigo.
-const SHELL_CACHE = "neqst-shell-v2";
+const SHELL_CACHE = "neqst-shell-v3";
 const SHELL_FILES = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
@@ -38,10 +38,19 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/rest/") || url.pathname.startsWith("/functions/")) return;
 
-  // Navegação: rede primeiro, cache como rede de segurança (SPA).
+  // Navegação: rede primeiro, cache como rede de segurança (SPA). A cópia
+  // é renovada a cada abertura: a da instalação ficaria velha para sempre,
+  // e era ela que aparecia quando a rede falhava.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => caches.match("/index.html").then((r) => r ?? Response.error())),
+      fetch(request).then((response) => {
+        const html = response.headers.get("content-type")?.includes("text/html");
+        if (response.ok && !response.redirected && html) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.put("/index.html", copy)));
+        }
+        return response;
+      }).catch(() => caches.match("/index.html").then((r) => r ?? Response.error())),
     );
     return;
   }
