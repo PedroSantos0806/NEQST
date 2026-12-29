@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useNaFila } from "../hooks/useNaFila";
 import { initialsOf } from "../lib/format";
 import { ChevronLeft } from "./icons";
-import naFila from "../../../marca/logo/svg/simbolo-verde-e-laranja.svg";
-import simbolo from "../../../marca/logo/svg/simbolo-verde-e-limao.svg";
+import { Logo } from "./Logo";
 import "../../../marca/tokens.css";
 import "../marca.css";
 
@@ -14,10 +13,10 @@ export function Marca({ children }: { children: ReactNode }) {
 }
 
 /**
- * O topo do app: o canto esquerdo é do símbolo ou da volta, nunca dos
+ * O topo do app: o canto esquerdo é do logo ou da volta, nunca dos
  * dois. Com os dois, a seta saía do alinhamento do resto da tela.
  *
- * A bolinha do símbolo acompanha a pessoa: laranja enquanto espera em
+ * A bolinha do logo acompanha a pessoa: laranja enquanto espera em
  * alguma fila, limão em jogo ou fora dela. `esperando` é a resposta de
  * quem tem conta, que a própria tela já sabe.
  */
@@ -45,7 +44,7 @@ export function Topo({
             {volta.texto}
           </button>
         )
-        : <img src={esperando || vaga ? naFila : simbolo} alt="Neqst" />}
+        : <Logo naFila={esperando || vaga} />}
       <span className="topo-fim">{children}</span>
       {nome && (
         <button

@@ -6,7 +6,7 @@ import { authMessage, stripAuthParams, urlAuthError, withTimeout } from "../lib/
 import { MIN_PASSWORD, PASSWORD_HINT, checkPassword } from "../lib/password";
 import { callbackUrl, takeAfterLogin } from "../lib/after-login";
 import { Marca } from "../components/Topo";
-import logo from "../../../marca/logo/svg/logo-verde-e-limao.svg";
+import { Logo } from "../components/Logo";
 import "../login.css";
 
 type Mode = "signin" | "signup" | "reset";
@@ -130,7 +130,7 @@ export function Login() {
   return (
     <Marca>
       <div className="pg lg">
-        <img src={logo} alt="Neqst" />
+        <Logo />
 
         <div className="pg-abre">
           <h1>

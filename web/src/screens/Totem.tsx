@@ -17,7 +17,7 @@ import { mmss } from "../lib/format";
 import { useRelogio } from "../hooks/useRelogio";
 import { SOUNDS, soundReady, unlockSound } from "../lib/sound";
 import type { PauseKind, QueueJoinResult, TotemQueueRow, TotemState } from "../lib/types";
-import simbolo from "../../../marca/logo/svg/simbolo-verde-e-limao.svg";
+import { Logo } from "../components/Logo";
 import "../../../marca/tokens.css";
 import "./totem.css";
 
@@ -473,7 +473,7 @@ export function TotemBoard({
     <div className="totem-inner">
       <div className="totem-strip">
         <div className="id">
-          <img src={simbolo} alt="Neqst" />
+          <Logo so="simbolo" />
           <span>{data.court.strip}</span>
         </div>
         <div className="clock">{hhmmOf(new Date())}</div>
