@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { AuthProvider } from "./hooks/useAuth";
 import { registerServiceWorker } from "./lib/push";
+import { vigiaVersao } from "./lib/versao";
 
 /**
  * Sobe o app de verdade. Fica num módulo separado para o main.tsx poder
@@ -22,4 +23,5 @@ export function boot(root: Root): void {
   );
 
   void registerServiceWorker();
+  vigiaVersao();
 }
