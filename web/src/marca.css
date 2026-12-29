@@ -132,8 +132,8 @@ body:has(.marca) #root {
 
 .topo img {
   flex: 0 0 auto;
-  width: auto;
-  height: 32px;
+  width: 108px;
+  height: auto;
 }
 
 .topo-volta {

@@ -8,7 +8,9 @@
  *      cacheada: mostrar posição velha é pior que mostrar erro.
  */
 
-const SHELL_CACHE = "neqst-shell-v1";
+// Troque o número quando um arquivo de /icons/ mudar: eles não têm hash no
+// nome, e quem já instalou ficaria com o antigo.
+const SHELL_CACHE = "neqst-shell-v2";
 const SHELL_FILES = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
@@ -79,7 +81,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(payload.title ?? "NEQST", {
       body: payload.body ?? "",
       icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      badge: "/icons/badge.png",
       // Mesma tag por time: o aviso novo substitui o anterior em vez de
       // empilhar três "Prepare-se!" na gaveta.
       tag: data.entryId ?? "neqst",
