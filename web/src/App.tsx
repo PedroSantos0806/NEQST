@@ -7,6 +7,7 @@ import { Profile } from "./screens/Profile";
 import { Login } from "./screens/Login";
 import { ScanLanding } from "./screens/ScanLanding";
 import { AuthCallback } from "./screens/AuthCallback";
+import { Marca } from "./components/Topo";
 import { ErrorState, Loading } from "./components/ui";
 import { useAuth } from "./hooks/useAuth";
 import { useMe } from "./hooks/useMe";
@@ -67,19 +68,21 @@ function Protected({ children }: { children: ReactElement }) {
 function AdminOnly() {
   const profile = useMe();
 
-  if (!profile) return <Loading what="Verificando o seu acesso" />;
+  if (!profile) return <Marca><Loading what="Verificando o seu acesso" /></Marca>;
 
   if (profile.profile?.role !== "admin") {
     return (
-      <ErrorState
-        title="Esta área é do administrador"
-        detail="Sua conta não tem acesso à administração do NEQST."
-      />
+      <Marca>
+        <ErrorState
+          title="Esta área é do administrador"
+          detail="Sua conta não tem acesso à administração do NEQST."
+        />
+      </Marca>
     );
   }
 
   return (
-    <Suspense fallback={<Loading what="Carregando a administração" />}>
+    <Suspense fallback={<Marca><Loading what="Carregando a administração" /></Marca>}>
       <Admin />
     </Suspense>
   );

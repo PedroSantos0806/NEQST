@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   adminOverview,
   adminSetRole,
@@ -10,11 +9,12 @@ import {
   createCourtDevice,
   revokeCourtDevice,
 } from "../lib/api";
-import { ErrorState, Loading, buttonStyle } from "../components/ui";
-import { ChevronLeft, Close, Pin, Search, SurfaceIcon, Warn } from "../components/icons";
-import { SURFACE_COLOR, surfaceTextColor } from "../lib/format";
+import { ErrorState, Loading } from "../components/ui";
+import { ChevronRight, Close, Pin, Search, Warn } from "../components/icons";
+import { Marca, Piso, Topo } from "../components/Topo";
+import { PISO_COLOR } from "../lib/format";
 import { AdminPilot } from "./AdminPilot";
-import { CourtForm, ParkForm, field } from "./admin-forms";
+import { Abas, CourtForm, ParkForm } from "./admin-forms";
 import type {
   AdminCourt,
   AdminOverview,
@@ -24,11 +24,11 @@ import type {
   CourtQr,
   NewCourtDevice,
 } from "../lib/types";
+import "../admin.css";
 
 type Tab = "quadras" | "pessoas" | "piloto";
 
 export function Admin() {
-  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("quadras");
   const [data, setData] = useState<AdminOverview | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -49,75 +49,48 @@ export function Admin() {
 
   if (error) {
     return (
-      <ErrorState
-        title="Não conseguimos abrir a administração"
-        detail={error.message}
-        onRetry={load}
-      />
+      <Marca>
+        <ErrorState
+          title="Não conseguimos abrir a administração"
+          detail={error.message}
+          onRetry={load}
+        />
+      </Marca>
     );
   }
-  if (!data) return <Loading what="Carregando a administração" />;
+  if (!data) return <Marca><Loading what="Carregando a administração" /></Marca>;
+
+  const { parks, courts, users } = data.totals;
 
   return (
-    <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 16, paddingBottom: 32 }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 18px 18px", background: "var(--ink)", color: "var(--chalk)", borderRadius: "0 0 16px 16px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <button
-            type="button"
-            className="press"
-            onClick={() => navigate("/")}
-            aria-label="Voltar para os parques"
-            style={{ display: "flex", alignItems: "center", gap: 4, minHeight: 44, padding: 0, background: "transparent", border: 0, color: "var(--chalk)" }}
-          >
-            <ChevronLeft size={20} />
-            <span className="bb" style={{ fontSize: 26, lineHeight: 1 }}>Administração</span>
-          </button>
-          <span style={{ padding: "4px 8px", background: "var(--ocre)", color: "var(--ink)", borderRadius: 6, fontSize: 10, fontWeight: 800, letterSpacing: ".1em" }}>
-            ADMIN
-          </span>
+    <Marca>
+      <div className="pg ad">
+        <Topo volta={{ para: "/", texto: "Parques" }} />
+
+        <div className="pg-abre">
+          <h1>Administração</h1>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", border: "1.5px solid rgba(241,236,239,.3)", borderRadius: 8 }}>
-          <Stat value={data.totals.parks} label="Parques" divider />
-          <Stat value={data.totals.courts} label="Quadras" divider />
-          <Stat value={data.totals.users} label="Pessoas" />
+        <div className="numeros painel">
+          <span><b>{parks}</b>{parks === 1 ? "Parque" : "Parques"}</span>
+          <span><b>{courts}</b>{courts === 1 ? "Quadra" : "Quadras"}</span>
+          <span><b>{users}</b>{users === 1 ? "Pessoa" : "Pessoas"}</span>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", padding: 4, background: "rgba(241,236,239,.1)", borderRadius: 10 }}>
-          {(["quadras", "pessoas", "piloto"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              className="press"
-              onClick={() => setTab(option)}
-              aria-pressed={tab === option}
-              style={{
-                minHeight: 44,
-                border: 0,
-                borderRadius: 8,
-                fontSize: 14,
-                fontWeight: 700,
-                textTransform: "capitalize",
-                background: tab === option ? "var(--chalk)" : "transparent",
-                color: tab === option ? "var(--ink)" : "var(--chalk)",
-              }}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
+        <Abas
+          rotulo="Seção"
+          atual={tab}
+          opcoes={[["quadras", "Quadras"], ["pessoas", "Pessoas"], ["piloto", "Piloto"]]}
+          onPick={setTab}
+        />
+
+        {notice && <p role="status" className="aviso">{notice}</p>}
+
+        {tab === "quadras" && <Courts data={data} onChanged={load} onNotice={setNotice} />}
+        {tab === "pessoas" && <People onNotice={setNotice} />}
+        {tab === "piloto" && <AdminPilot data={data} />}
       </div>
-
-      {notice && (
-        <p role="status" style={{ margin: "0 16px", padding: "10px 12px", borderRadius: 8, fontSize: 13, background: "rgba(116,182,157,.18)", color: "var(--green)" }}>
-          {notice}
-        </p>
-      )}
-
-      {tab === "quadras" && <Courts data={data} onChanged={load} onNotice={setNotice} />}
-      {tab === "pessoas" && <People onNotice={setNotice} />}
-      {tab === "piloto" && <AdminPilot data={data} />}
-    </div>
+    </Marca>
   );
 }
 
@@ -137,13 +110,13 @@ function Courts({
   const [newPark, setNewPark] = useState(false);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14, margin: "0 16px" }}>
+    <div className="pg-lista">
       {data.parks.map((park) => (
         <ParkCard key={park.id} park={park} onChanged={onChanged} onNotice={onNotice} />
       ))}
 
       {data.parks.length === 0 && !newPark && (
-        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "var(--muted)" }}>
+        <p className="pg-vazio">
           Nenhum parque ainda. Cadastre o primeiro para que o app tenha o que mostrar.
         </p>
       )}
@@ -160,7 +133,7 @@ function Courts({
           />
         )
         : (
-          <button type="button" className="press" onClick={() => setNewPark(true)} style={buttonStyle("primary")}>
+          <button type="button" className="press bt ad-principal" onClick={() => setNewPark(true)}>
             Novo parque
           </button>
         )}
@@ -212,33 +185,29 @@ function ParkCard({
   }
 
   return (
-    <div style={{ background: "var(--chalk)", border: "1px solid rgba(47,70,41,.2)", borderRadius: 12, overflow: "hidden" }}>
+    <div className="ct">
       <button
         type="button"
-        className="press"
+        className="press ad-parque"
         onClick={toggleOpen}
         aria-expanded={open}
-        style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: 14, background: "transparent", border: 0, textAlign: "left", color: "var(--ink)" }}
       >
-        <span style={{ display: "flex", flexDirection: "column", gap: 3, flexGrow: 1, minWidth: 0 }}>
-          <span className="bb" style={{ fontSize: 24, lineHeight: 1 }}>{park.name}</span>
-          <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, color: "var(--green)" }}>
-            <Pin size={13} />
+        <span>
+          <span className="pq-nome">{park.name}</span>
+          <span className="piso">
+            <Pin size={20} />
             {park.district ?? park.city ?? "sem bairro"} · {park.courts.length}{" "}
             {park.courts.length === 1 ? "quadra" : "quadras"}
           </span>
         </span>
-        {!park.is_active && (
-          <span style={{ padding: "3px 7px", background: "var(--mauve)", color: "var(--muted)", borderRadius: 4, fontSize: 10, fontWeight: 800 }}>
-            INATIVO
-          </span>
-        )}
+        {!park.is_active && <span className="ad-etiqueta">Inativo</span>}
+        <ChevronRight size={20} className="ad-seta" />
       </button>
 
       {open && (
-        <div className="fade" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "0 14px 14px" }}>
+        <div className="fade pg-lista">
           {blocked && (
-            <p role="alert" style={{ margin: 0, padding: "10px 12px", background: "rgba(196,144,81,.18)", border: "1.5px solid var(--ocre)", borderRadius: 8, fontSize: 12, lineHeight: 1.45, color: "var(--ink)" }}>
+            <p role="alert" className="aviso">
               Há um formulário aberto aqui dentro. <strong>Salve ou cancele</strong> antes de
               fechar o parque — fechar agora descartaria o que você já preencheu.
             </p>
@@ -257,11 +226,11 @@ function ParkCard({
               />
             )
             : (
-              <div style={{ display: "flex", gap: 8 }}>
-                <button type="button" className="press" onClick={() => setEditing(true)} style={{ ...buttonStyle("ghost"), minHeight: 40, fontSize: 13 }}>
+              <div className="bt-par">
+                <button type="button" className="press bt contorno curto" onClick={() => setEditing(true)}>
                   Editar parque
                 </button>
-                <button type="button" className="press" disabled={busy} onClick={() => void toggleActive()} style={{ ...buttonStyle("ghost"), minHeight: 40, fontSize: 13 }}>
+                <button type="button" className="press bt contorno curto" disabled={busy} onClick={() => void toggleActive()}>
                   {park.is_active ? "Desativar" : "Reativar"}
                 </button>
               </div>
@@ -286,7 +255,7 @@ function ParkCard({
               />
             )
             : (
-              <button type="button" className="press" onClick={() => setAddingCourt(true)} style={{ ...buttonStyle("dark"), minHeight: 44, fontSize: 14 }}>
+              <button type="button" className="press bt contorno" onClick={() => setAddingCourt(true)}>
                 Adicionar quadra
               </button>
             )}
@@ -357,19 +326,14 @@ function CourtRow({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, background: "var(--bg)", border: "1px solid rgba(47,70,41,.15)", borderRadius: 10 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 5, padding: "4px 7px", borderRadius: 5, fontSize: 10, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", background: SURFACE_COLOR[court.surface] ?? "var(--green)", color: surfaceTextColor(court.surface) }}>
-          <SurfaceIcon surface={court.surface} size={11} />
-          {court.surface_label}
-        </span>
-        <span style={{ fontSize: 14, fontWeight: 700, flexGrow: 1, minWidth: 0 }}>{court.name}</span>
-        {!court.is_active && (
-          <span style={{ fontSize: 10, fontWeight: 800, color: "var(--muted)" }}>INATIVA</span>
-        )}
+    <div className="ad-quadra">
+      <div className="ct-linha">
+        <span className="ct-titulo">{court.name}</span>
+        {!court.is_active && <span className="ad-etiqueta">Inativa</span>}
+        <Piso cor={PISO_COLOR[court.surface]}>{court.surface_label}</Piso>
       </div>
 
-      <span style={{ fontSize: 12, color: "var(--green)" }}>
+      <span className="nota">
         Slot de {court.slot_minutes} min · tolerância {Math.round((court.call_window_seconds ?? 120) / 6) / 10} min
         · {court.queue_length} na fila
         {court.has_nfc_tag ? " · NFC" : ""}
@@ -379,15 +343,15 @@ function CourtRow({
       </span>
 
       {court.queue_mode === "host" && (
-        <span style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", background: "rgba(196,144,81,.16)", border: "1px solid var(--ocre)", borderRadius: 6, fontSize: 11, fontWeight: 700, color: "var(--ink)" }}>
+        <span className="nota">
           Modo anfitrião (piloto) · {court.host_session_open ? "fila aberta agora" : "sem fila aberta"}
         </span>
       )}
 
       {court.enforce_proximity === false && (
-        <span style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", background: "rgba(177,63,22,.12)", border: "1px solid var(--rust)", borderRadius: 6, fontSize: 11, fontWeight: 700, color: "var(--rust)" }}>
-          <Warn size={13} />
-          Sem verificação de distância — só para testes
+        <span className="aviso ad-alerta">
+          <Warn size={20} />
+          Sem verificação de distância: só para testes
         </span>
       )}
 
@@ -405,14 +369,14 @@ function CourtRow({
           />
         )
         : (
-          <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" className="press" onClick={() => setEditing(true)} style={{ ...buttonStyle("ghost"), minHeight: 38, fontSize: 12 }}>
+          <div className="ad-botoes">
+            <button type="button" className="press bt contorno curto" onClick={() => setEditing(true)}>
               Editar
             </button>
-            <button type="button" className="press" disabled={busy} onClick={() => void showQr()} style={{ ...buttonStyle("ghost"), minHeight: 38, fontSize: 12 }}>
-              {busy ? "Gerando…" : "QR para imprimir"}
+            <button type="button" className="press bt contorno curto" disabled={busy} onClick={() => void showQr()}>
+              {busy ? "Gerando…" : "Ver QR"}
             </button>
-            <button type="button" className="press" disabled={busy} onClick={() => void showTotems()} style={{ ...buttonStyle("ghost"), minHeight: 38, fontSize: 12 }}>
+            <button type="button" className="press bt contorno curto" disabled={busy} onClick={() => void showTotems()}>
               Totem
             </button>
           </div>
@@ -476,50 +440,45 @@ function TotemPanel({
   }
 
   return (
-    <div className="fade" style={{ display: "flex", flexDirection: "column", gap: 10, padding: 14, background: "var(--chalk)", border: "1.5px solid var(--green)", borderRadius: 10 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>Totem da {courtName}</span>
-        <button type="button" className="press" onClick={onClose} aria-label="Fechar" style={{ display: "flex", width: 32, height: 32, alignItems: "center", justifyContent: "center", background: "transparent", border: "1.5px solid rgba(10,14,11,.25)", borderRadius: 8, color: "var(--ink)" }}>
-          <Close size={16} />
+    <div className="fade ad-painel">
+      <div className="ct-linha">
+        <span className="ct-titulo">Totem da {courtName}</span>
+        <button type="button" className="press fl-tira" onClick={onClose} aria-label="Fechar">
+          <Close size={20} />
         </button>
       </div>
 
-      <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: "var(--green)" }}>
-        O totem é por onde <strong>a pessoa entra na fila</strong>, com nome e
+      <p className="nota">
+        O totem é por onde a pessoa entra na fila, com nome e
         sobrenome, e por onde a quadra é pausada para manutenção. Ele fica aberto o
         dia inteiro na quadra, em modo quiosque, sem conta de ninguém.
       </p>
 
       {fresh && link && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 10, background: "rgba(196,144,81,.16)", border: "1.5px solid var(--ocre)", borderRadius: 8 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--ink)" }}>
-            Abra este link no totem — ele aparece uma única vez
-          </span>
-          <code style={{ fontSize: 10, lineHeight: 1.4, wordBreak: "break-all", color: "var(--ink)" }}>{link}</code>
-          <button type="button" className="press" onClick={() => void copy()} style={{ ...buttonStyle("ghost"), minHeight: 38, fontSize: 12 }}>
+        <div className="ad-link">
+          <span>Abra este link no totem: ele aparece uma única vez.</span>
+          <code>{link}</code>
+          <button type="button" className="press bt contorno curto" onClick={() => void copy()}>
             {copied ? "Copiado!" : "Copiar o link"}
           </button>
         </div>
       )}
 
       {devices.length === 0
-        ? <span style={{ fontSize: 12, color: "var(--muted)" }}>Nenhum totem nesta quadra ainda.</span>
+        ? <span className="nota">Nenhum totem nesta quadra ainda.</span>
         : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div className="ad-linhas">
             {devices.map((device) => (
-              <div key={device.device_id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: "var(--bg)", border: "1px solid rgba(47,70,41,.18)", borderRadius: 8 }}>
-                <span style={{ flexGrow: 1, minWidth: 0, fontSize: 12, fontWeight: 700 }}>
-                  {device.label ?? "Totem"}
-                </span>
-                <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".06em", color: device.awake ? "var(--green)" : "var(--muted)" }}>
-                  {device.awake ? "ACESO" : "SEM SINAL"}
+              <div key={device.device_id} className="ct-linha">
+                <span className="fl-quem">
+                  <span>{device.label ?? "Totem"}</span>
+                  <span className="nota">{device.awake ? "Aceso" : "Sem sinal"}</span>
                 </span>
                 <button
                   type="button"
-                  className="press"
+                  className="press bt contorno curto"
                   disabled={busy}
                   onClick={() => onRevoke(device)}
-                  style={{ minHeight: 34, padding: "0 10px", background: "transparent", color: "var(--rust)", border: "1.5px solid var(--rust)", borderRadius: 7, fontSize: 11, fontWeight: 700 }}
                 >
                   Revogar
                 </button>
@@ -528,7 +487,7 @@ function TotemPanel({
           </div>
         )}
 
-      <button type="button" className="press" disabled={busy} onClick={onAdd} style={{ ...buttonStyle("primary", busy), minHeight: 42, fontSize: 13 }}>
+      <button type="button" className="press bt contorno" disabled={busy} onClick={onAdd}>
         {busy ? "Gerando…" : "Gerar link de um totem"}
       </button>
     </div>
@@ -564,7 +523,7 @@ function QrPanel({ qr, onClose }: { qr: CourtQr; onClose: () => void }) {
         return QRCode.toCanvas(canvas.current, filaUrl, {
           width: 240,
           margin: 1,
-          color: { dark: "#0A0E0B", light: "#FFFFFF" },
+          color: { dark: "#0F271D", light: "#FFFFFF" },
           errorCorrectionLevel: "M",
         });
       })
@@ -573,69 +532,45 @@ function QrPanel({ qr, onClose }: { qr: CourtQr; onClose: () => void }) {
   }, [filaUrl]);
 
   return (
-    <div className="fade" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: 14, background: "var(--chalk)", border: "1.5px solid var(--green)", borderRadius: 10 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>{qr.name} · versão {qr.version}</span>
-        <button type="button" className="press" onClick={onClose} aria-label="Fechar" style={{ display: "flex", width: 32, height: 32, alignItems: "center", justifyContent: "center", background: "transparent", border: "1.5px solid rgba(10,14,11,.25)", borderRadius: 8, color: "var(--ink)" }}>
-          <Close size={16} />
+    <div className="fade ad-painel">
+      <div className="ct-linha">
+        <span className="ct-titulo">{qr.name} · versão {qr.version}</span>
+        <button type="button" className="press fl-tira" onClick={onClose} aria-label="Fechar">
+          <Close size={20} />
         </button>
       </div>
 
       {failed
-        ? <p style={{ margin: 0, fontSize: 12, color: "var(--rust)" }}>Não foi possível desenhar o QR aqui. Use o endereço abaixo.</p>
-        : <canvas ref={canvas} style={{ background: "#FFFFFF", borderRadius: 8 }} />}
-
-      <code style={{ fontSize: 11, lineHeight: 1.4, wordBreak: "break-all", color: "var(--ink)", textAlign: "center", fontWeight: 700 }}>
-        {filaUrl}
-      </code>
+        ? <p role="alert">Não foi possível desenhar o QR aqui. Use o endereço abaixo.</p>
+        : <canvas ref={canvas} className="ad-qr" />}
 
       {/*
-        A mesma quadra, pelo caminho da tag NFC. Quem for gravar a tag
-        escreve este conteúdo como registro de URL — a leitura cai no
-        mesmo lugar do QR, só que por aproximação.
+        O mesmo endereço serve para a tag NFC: quem for gravar escreve
+        como registro de URL, e a leitura cai no mesmo lugar do QR.
       */}
-      <div style={{ width: "100%", paddingTop: 10, borderTop: "1px dashed rgba(47,70,41,.3)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--green)" }}>
-            Para gravar na tag NFC
-          </span>
-          <button
-            type="button"
-            className="press"
-            onClick={() => void navigator.clipboard?.writeText(filaUrl)}
-            style={{ minHeight: 30, padding: "0 8px", background: "transparent", border: "1.5px solid rgba(47,70,41,.3)", borderRadius: 6, fontSize: 11, fontWeight: 700, color: "var(--green)" }}
-          >
-            Copiar
-          </button>
-        </div>
-        <code style={{ display: "block", fontSize: 10, lineHeight: 1.4, wordBreak: "break-all", color: "var(--muted)" }}>
-          {filaUrl}
-        </code>
-      </div>
+      <code>{filaUrl}</code>
 
-      <div style={{ display: "flex", gap: 8, width: "100%" }}>
+      <div className="bt-par">
         <button
           type="button"
-          className="press"
+          className="press bt contorno curto"
           onClick={() => void navigator.clipboard?.writeText(filaUrl)}
-          style={{ ...buttonStyle("ghost"), minHeight: 38, fontSize: 12 }}
         >
           Copiar endereço
         </button>
-        <button type="button" className="press" onClick={() => window.print()} style={{ ...buttonStyle("ghost"), minHeight: 38, fontSize: 12 }}>
+        <button type="button" className="press bt contorno curto" onClick={() => window.print()}>
           Imprimir
         </button>
       </div>
 
-      <p style={{ margin: 0, fontSize: 11, lineHeight: 1.4, color: "var(--muted)", textAlign: "center" }}>
+      <p className="nota">
         Cole na quadra. A câmera do celular abre a fila desta quadra, com o botão de
-        entrar — sem conta e sem instalar nada. Os QRs antigos continuam valendo:
-        o endereço deles redireciona para cá.
+        entrar, sem conta e sem instalar nada. Para a tag NFC, grave este mesmo endereço.
+        Os QRs antigos continuam valendo.
       </p>
     </div>
   );
 }
-
 
 // =====================================================================
 // Pessoas
@@ -678,37 +613,29 @@ function People({ onNotice }: { onNotice: (text: string) => void }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12, margin: "0 16px" }}>
-      <div style={{ position: "relative" }}>
-        <span style={{ position: "absolute", left: 13, top: 13, color: "var(--green)", display: "flex" }}>
-          <Search size={18} />
-        </span>
+    <div className="pg-lista">
+      <div className="ad-busca">
+        <Search size={20} />
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar por nome, @usuário ou e-mail"
-          style={{ ...field, height: 46, paddingLeft: 40 }}
+          placeholder="Nome, @usuário ou e-mail"
+          aria-label="Buscar pessoas"
         />
       </div>
 
       {!users
         ? <Loading what="Carregando pessoas" />
         : users.length === 0
-          ? <p style={{ margin: 0, fontSize: 13, color: "var(--muted)" }}>Ninguém encontrado.</p>
+          ? <p className="pg-vazio">Ninguém encontrado.</p>
           : users.map((user) => (
-            <div key={user.user_id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, background: "var(--chalk)", border: "1px solid rgba(47,70,41,.18)", borderRadius: 10 }}>
-              <span className="bb" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, flexShrink: 0, background: "var(--green)", color: "var(--chalk)", borderRadius: 8, fontSize: 18 }}>
-                {user.initials}
-              </span>
-              <span style={{ display: "flex", flexDirection: "column", gap: 1, flexGrow: 1, minWidth: 0 }}>
-                <span style={{ fontSize: 14, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {user.full_name ?? user.username}
-                </span>
-                <span style={{ fontSize: 11, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {user.email}
-                </span>
-                <span style={{ fontSize: 11, fontWeight: 700, color: "var(--green)" }}>
+            <div key={user.user_id} className="fl ad-pessoa">
+              <span className="ad-iniciais" aria-hidden="true">{user.initials}</span>
+              <span className="fl-quem">
+                <span className="fl-nome">{user.full_name ?? user.username}</span>
+                <span>{user.email}</span>
+                <span>
                   {user.role === "admin" ? "Administrador" : user.role === "staff" ? "Moderador" : "Jogador"}
                   {user.state !== "free" ? ` · ${user.state === "playing" ? "em quadra" : "na fila"}` : ""}
                 </span>
@@ -717,30 +644,20 @@ function People({ onNotice }: { onNotice: (text: string) => void }) {
               {user.role !== "admin" && (
                 <button
                   type="button"
-                  className="press"
+                  className="press bt contorno curto"
                   disabled={busy === user.user_id}
                   onClick={() => void setRole(user, user.role === "staff" ? "player" : "staff")}
-                  style={{ minHeight: 38, padding: "0 10px", flexShrink: 0, background: "transparent", border: "1.5px solid rgba(47,70,41,.35)", borderRadius: 8, fontSize: 12, fontWeight: 700, color: "var(--green)" }}
                 >
-                  {user.role === "staff" ? "Rebaixar" : "Moderador"}
+                  {user.role === "staff" ? "Tirar moderação" : "Tornar moderador"}
                 </button>
               )}
             </div>
           ))}
 
-      <p style={{ margin: 0, fontSize: 11, lineHeight: 1.5, color: "var(--muted)" }}>
-        <strong>Moderador</strong> pode encerrar partidas travadas, chamar o próximo e aprovar
-        fotos. O <strong>administrador</strong> é um só — para trocar, é preciso mexer no banco.
+      <p className="nota">
+        Moderador pode encerrar partidas travadas, chamar o próximo e aprovar fotos.
+        O administrador é um só: para trocar, é preciso mexer no banco.
       </p>
     </div>
-  );
-}
-
-function Stat({ value, label, divider }: { value: number; label: string; divider?: boolean }) {
-  return (
-    <span style={{ display: "flex", flexDirection: "column", padding: "8px 10px", borderRight: divider ? "1px solid rgba(241,236,239,.2)" : undefined }}>
-      <span className="bb" style={{ fontSize: 26, lineHeight: 1 }}>{String(value).padStart(2, "0")}</span>
-      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--mauve)" }}>{label}</span>
-    </span>
   );
 }

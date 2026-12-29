@@ -63,7 +63,6 @@ export function Park() {
     <Marca>
       <div className="screen pg">
         <Topo
-          esperando={data.my_state.state === "queued"}
           volta={{ para: "/", texto: "Parques" }}
           nome={name}
         />
