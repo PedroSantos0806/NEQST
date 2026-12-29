@@ -129,9 +129,9 @@ export function useLeafletMap({ start, onSettle, radiusMeters, reference }: Opti
     if (!circle.current) {
       circle.current = L.circle(instance.getCenter(), {
         radius: radiusMeters,
-        color: "#2f4629",
-        weight: 1.5,
-        fillColor: "#74b69d",
+        color: "#0F271D",
+        weight: 2,
+        fillColor: "#2C7A50",
         fillOpacity: 0.18,
         interactive: false,
       }).addTo(instance);
@@ -150,9 +150,9 @@ export function useLeafletMap({ start, onSettle, radiusMeters, reference }: Opti
     referenceDot.current?.remove();
     referenceDot.current = L.circleMarker([reference.latitude, reference.longitude], {
       radius: 5,
-      color: "#b13f16",
+      color: "#CE5D35",
       weight: 2,
-      fillColor: "#b13f16",
+      fillColor: "#CE5D35",
       fillOpacity: 1,
       interactive: false,
     }).addTo(instance);

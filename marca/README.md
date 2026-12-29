@@ -66,7 +66,7 @@ Outfit Medium (500), licença OFL, em [`fonte/`](fonte). É o único peso defini
 
 ### A bolinha como status, só no app
 
-Decisão do time em 28/12/2026, complementar ao guia. No símbolo do topo do app, a bolinha acompanha a pessoa:
+Decisão do time em 28/12/2026, complementar ao guia. No símbolo do topo do app, a bolinha acompanha a pessoa. O símbolo aparece só nas telas sem seta de voltar; com a seta, o canto esquerdo é dela.
 
 | Situação | Bolinha | Arquivo |
 |---|---|---|

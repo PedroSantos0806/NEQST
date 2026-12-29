@@ -297,7 +297,6 @@ export function Court() {
     <Marca>
       <div className="screen pg">
         <Topo
-          esperando={data.my_state.state === "queued"}
           volta={{ para: `/parque/${data.park.id}`, texto: "Quadras" }}
         >
           {data.park.name}

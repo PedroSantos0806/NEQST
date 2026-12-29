@@ -52,19 +52,7 @@ export function distance(meters: number | null): string | null {
   return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
 }
 
-export const SURFACE_COLOR: Record<string, string> = {
-  clay: "#B13F16",
-  hard: "#39678C",
-  grass: "#778845",
-};
-
-/** Em grama o texto escuro lê melhor que o branco. */
-export const surfaceTextColor = (surface: string) => (surface === "grass" ? "#0A0E0B" : "#FFFFFF");
-
-/**
- * O piso na identidade nova (marca/README.md). As de cima ficam para o
- * admin, até a vez dele.
- */
+/** A cor de cada piso (marca/README.md). */
 export const PISO_COLOR: Record<string, string> = {
   clay: "var(--neqst-piso-saibro)",
   hard: "var(--neqst-piso-rapida)",

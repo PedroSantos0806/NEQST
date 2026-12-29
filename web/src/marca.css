@@ -8,8 +8,8 @@
 /*
  * Dentro de `.marca`, os nomes de cor da identidade anterior apontam para
  * a nova. É o que veste as folhas que abrem por cima da quadra (câmera,
- * entrar no grupo, anfitrião) sem reescrever cada uma, e deixa o admin e
- * o perfil como estão até a vez deles.
+ * entrar no grupo, anfitrião) sem reescrever cada uma, e deixa o
+ * resto do app como está até a vez dele.
  */
 .marca {
   --ink: var(--neqst-verde-escuro);
@@ -141,7 +141,9 @@ body:has(.marca) #root {
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  padding: 0;
+  /* A folga do ícone fica para fora: a seta encosta na margem da tela. */
+  margin-left: -6px;
+  padding: 0 12px 0 0;
   border: 0;
   background: transparent;
   color: inherit;
