@@ -1,0 +1,70 @@
+/* ---------------------------------------------------------------------
+   Entrar, criar conta e recuperar a senha, na identidade da marca.
+   --------------------------------------------------------------------- */
+.lg {
+  padding-top: calc(48px + env(safe-area-inset-top, 0px));
+}
+
+.lg > img {
+  align-self: flex-start;
+  width: 136px;
+  height: auto;
+  margin-bottom: 12px;
+}
+
+.lg form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lg-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lg-campo input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 2px solid var(--neqst-verde);
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font-family: inherit;
+  font-size: 17px;
+}
+
+.lg-ou {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lg-ou::before,
+.lg-ou::after {
+  flex: 1;
+  height: 1px;
+  background: var(--neqst-verde-claro);
+  content: "";
+}
+
+.lg-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
+}
+
+.lg-links button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

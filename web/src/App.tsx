@@ -40,7 +40,7 @@ function Protected({ children }: { children: ReactElement }) {
   const { session, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <Loading what="Carregando" />;
+  if (loading) return <Marca><Loading what="Carregando" /></Marca>;
 
   if (!session) {
     const params = new URLSearchParams(location.search);
@@ -121,7 +121,7 @@ export function App() {
       <Route
         path="/fila/:quadra"
         element={
-          <Suspense fallback={<Loading what="Carregando a quadra" />}>
+          <Suspense fallback={<Marca><Loading what="Carregando a quadra" /></Marca>}>
             <Totem />
           </Suspense>
         }
@@ -138,7 +138,7 @@ export function App() {
       <Route
         path="/totem/:token"
         element={
-          <Suspense fallback={<Loading what="Carregando a quadra" />}>
+          <Suspense fallback={<Marca><Loading what="Carregando a quadra" /></Marca>}>
             <Totem />
           </Suspense>
         }
@@ -146,7 +146,7 @@ export function App() {
       <Route
         path="/tablet/:token"
         element={
-          <Suspense fallback={<Loading what="Carregando a quadra" />}>
+          <Suspense fallback={<Marca><Loading what="Carregando a quadra" /></Marca>}>
             <Totem />
           </Suspense>
         }

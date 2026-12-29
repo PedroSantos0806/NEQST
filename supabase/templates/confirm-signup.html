@@ -1,27 +1,24 @@
 <!-- Assunto sugerido: Confirme seu cadastro no NEQST -->
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E6DDE2;margin:0;padding:24px 0;font-family:'Helvetica Neue',Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F6F1E6;margin:0;padding:24px 0;font-family:Outfit,Helvetica,Arial,sans-serif">
   <tr>
     <td align="center">
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#F1ECEF;border-radius:14px;overflow:hidden">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#FFFFFF;border-radius:12px;overflow:hidden">
 
         <!-- Cabeçalho -->
         <tr>
-          <td style="background:#2F4629;padding:26px 28px">
-            <span style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:34px;color:#F1ECEF">Neqst</span>
-            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#C49051;margin-left:4px;vertical-align:middle"></span>
-            <div style="margin-top:6px;font-size:11px;font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:#D0C0C9">
-              Fila de quadras
-            </div>
+          <td style="background:#0F271D;padding:32px">
+            <img src="{{ .SiteURL }}/icons/email-logo.png" alt="Neqst" width="136" height="50"
+                 style="display:block;width:136px;height:50px;border:0;font-size:32px;line-height:50px;color:#F6F1E6">
           </td>
         </tr>
 
         <!-- Corpo -->
         <tr>
-          <td style="padding:30px 28px 8px">
-            <h1 style="margin:0 0 14px;font-size:27px;line-height:1.15;color:#0A0E0B">
+          <td style="padding:32px 32px 8px">
+            <h1 style="margin:0 0 16px;font-size:28px;line-height:1.2;font-weight:500;color:#0F271D">
               Falta um toque para você entrar na fila
             </h1>
-            <p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#2F4629">
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:#0F271D">
               Olá{{ if .Data.full_name }}, {{ .Data.full_name }}{{ end }}! Sua conta no NEQST foi
               criada. Confirme o e-mail abaixo e já dá para escanear o QR da quadra, entrar na
               fila e acompanhar a sua vez em tempo real.
@@ -31,12 +28,12 @@
 
         <!-- Botão -->
         <tr>
-          <td align="center" style="padding:8px 28px 24px">
+          <td style="padding:8px 32px 32px">
             <table cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="background:#C49051;border:2px solid #0A0E0B;border-radius:10px">
+                <td style="background:#2C7A50;border-radius:6px">
                   <a href="{{ .ConfirmationURL }}"
-                     style="display:block;padding:16px 30px;font-size:16px;font-weight:bold;color:#0A0E0B;text-decoration:none">
+                     style="display:block;padding:16px 32px;font-size:17px;font-weight:500;color:#FFFFFF;text-decoration:none">
                     Confirmar meu cadastro
                   </a>
                 </td>
@@ -47,29 +44,29 @@
 
         <!-- Alternativa -->
         <tr>
-          <td style="padding:0 28px 24px">
-            <p style="margin:0 0 6px;font-size:12px;color:#5B4F55">
+          <td style="padding:0 32px 32px">
+            <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#0F271D">
               Se o botão não abrir, copie este endereço no navegador:
             </p>
-            <p style="margin:0;font-size:11px;line-height:1.5;word-break:break-all">
-              <a href="{{ .ConfirmationURL }}" style="color:#2F4629">{{ .ConfirmationURL }}</a>
+            <p style="margin:0;font-size:14px;line-height:1.5;word-break:break-all">
+              <a href="{{ .ConfirmationURL }}" style="color:#2C7A50">{{ .ConfirmationURL }}</a>
             </p>
           </td>
         </tr>
 
         <!-- Como funciona -->
         <tr>
-          <td style="padding:0 28px 26px">
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#2F4629;border-radius:10px">
+          <td style="padding:0 32px 32px">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F6F1E6;border-radius:6px">
               <tr>
-                <td style="padding:16px 18px">
-                  <div style="font-size:11px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;color:#C49051;margin-bottom:10px">
+                <td style="padding:16px">
+                  <div style="font-size:17px;font-weight:500;color:#0F271D;margin-bottom:8px">
                     Como funciona
                   </div>
-                  <div style="font-size:13px;line-height:1.7;color:#F1ECEF">
-                    <strong>1.</strong> Chegue na quadra e escaneie o QR Code.<br>
-                    <strong>2.</strong> Escolha simples ou duplas e entre na fila.<br>
-                    <strong>3.</strong> A gente avisa quando a quadra liberar.
+                  <div style="font-size:16px;line-height:1.6;color:#0F271D">
+                    1. Chegue na quadra e escaneie o QR Code.<br>
+                    2. Escolha simples ou duplas e entre na fila.<br>
+                    3. A gente avisa quando a quadra liberar.
                   </div>
                 </td>
               </tr>
@@ -79,8 +76,8 @@
 
         <!-- Rodapé -->
         <tr>
-          <td style="padding:18px 28px 24px;border-top:1px solid rgba(47,70,41,.18)">
-            <p style="margin:0;font-size:11px;line-height:1.6;color:#5B4F55">
+          <td style="padding:16px 32px 32px;border-top:1px solid #2C7A50">
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#0F271D">
               Este e-mail foi enviado para {{ .Email }}. Se não foi você quem criou a conta,
               pode ignorar — sem a confirmação, nada acontece.
             </p>

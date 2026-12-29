@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Marca } from "../components/Topo";
 import { Loading } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { urlAuthError } from "../lib/auth-messages";
@@ -38,5 +39,5 @@ export function AuthCallback() {
     navigate(nextFromUrl() ?? takeAfterLogin(), { replace: true });
   }, [loading, session, navigate, params]);
 
-  return <Loading what="Entrando" />;
+  return <Marca><Loading what="Entrando" /></Marca>;
 }
