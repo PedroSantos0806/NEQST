@@ -4,7 +4,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, NativeSelect } from '@/components/form'
-import { actionButtonClass } from '@/components/common'
 import { formatBRL } from '@/lib/format'
 import { toastError } from '@/lib/errors'
 import { useCloseDeal, useLostReasons, type BoardDeal } from './api'
@@ -49,7 +48,7 @@ export function LostDealDialog({ deal, onClose }: { deal: ClosableDeal | null; o
     <Dialog open={!!deal} onOpenChange={(o) => !o && reset()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl tracking-wide">Marcar como perdido</DialogTitle>
+          <DialogTitle>Marcar como perdido</DialogTitle>
           <DialogDescription>{deal?.title}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
@@ -79,7 +78,7 @@ export function LostDealDialog({ deal, onClose }: { deal: ClosableDeal | null; o
           <Button variant="outline" onClick={reset}>
             Cancelar
           </Button>
-          <Button variant="destructive" disabled={close.isPending} onClick={submit}>
+          <Button disabled={close.isPending} onClick={submit}>
             {close.isPending ? 'Salvando…' : 'Marcar como perdido'}
           </Button>
         </DialogFooter>
@@ -110,7 +109,7 @@ export function WonDealDialog({ deal, onClose }: { deal: ClosableDeal | null; on
     <Dialog open={!!deal} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl tracking-wide">Marcar como ganho</DialogTitle>
+          <DialogTitle>Marcar como ganho</DialogTitle>
           <DialogDescription>
             {deal?.title}
             {deal?.value != null && ` · ${formatBRL(deal.value)}`}
@@ -124,7 +123,7 @@ export function WonDealDialog({ deal, onClose }: { deal: ClosableDeal | null; on
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button className={actionButtonClass} disabled={close.isPending} onClick={submit}>
+          <Button disabled={close.isPending} onClick={submit}>
             {close.isPending ? 'Salvando…' : 'Confirmar ganho'}
           </Button>
         </DialogFooter>

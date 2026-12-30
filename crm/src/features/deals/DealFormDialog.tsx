@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Field, NativeSelect } from '@/components/form'
-import { actionButtonClass } from '@/components/common'
 import { DEAL_CONTACT_ROLE_LABEL, emptyToNull, formatBRL, options, profileLabel } from '@/lib/format'
 import { friendlyError, requiredFieldLabel } from '@/lib/errors'
 import { useAuth } from '@/features/auth/auth-context'
@@ -71,13 +70,13 @@ export function DealFormDialog({ open, onOpenChange, pipeline, dealId, stageId, 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl tracking-wide">
+          <DialogTitle>
             {dealId ? 'Editar negócio' : 'Novo negócio'}
           </DialogTitle>
           <DialogDescription>{pipeline.name}</DialogDescription>
         </DialogHeader>
         {missing && missing.length > 0 && (
-          <p role="alert" className="rounded-lg bg-accent/20 p-3 text-sm">
+          <p role="alert" className="aviso">
             Para avançar de etapa, preencha: <strong>{missing.map(requiredFieldLabel).join(', ')}</strong>.
           </p>
         )}
@@ -114,7 +113,7 @@ function DealFormLoader({
   if ((dealId && deal.isLoading) || companies.isLoading || profiles.isLoading) {
     return <p className="text-sm text-muted-foreground">Carregando…</p>
   }
-  if (deal.error) return <p className="text-sm text-destructive">{friendlyError(deal.error)}</p>
+  if (deal.error) return <p className="text-sm">{friendlyError(deal.error)}</p>
   return (
     <DealForm
       key={dealId ?? 'new'}
@@ -262,7 +261,7 @@ function DealForm({
 
         {companyId && (
           <fieldset className="grid gap-2 sm:col-span-3">
-            <legend className="mb-1 text-sm font-medium">Locais</legend>
+            <legend className="mb-1 text-sm">Locais</legend>
             {locations.isLoading ? (
               <p className="text-xs text-muted-foreground">Carregando…</p>
             ) : locations.data?.length ? (
@@ -270,7 +269,7 @@ function DealForm({
                 <label key={l.id} className="flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
-                    className="size-4 accent-forest"
+                    className="size-4 accent-verde-claro"
                     checked={locationIds.includes(l.id)}
                     onChange={(e) =>
                       setLocationIds((ids) => (e.target.checked ? [...ids, l.id] : ids.filter((i) => i !== l.id)))
@@ -288,7 +287,7 @@ function DealForm({
 
         {companyId && (
           <fieldset className="grid gap-2 sm:col-span-3">
-            <legend className="mb-1 text-sm font-medium">Contatos</legend>
+            <legend className="mb-1 text-sm">Contatos</legend>
             {contacts.isLoading ? (
               <p className="text-xs text-muted-foreground">Carregando…</p>
             ) : contacts.data?.length ? (
@@ -299,7 +298,7 @@ function DealForm({
                     <label className="flex min-w-0 flex-1 items-center gap-2">
                       <input
                         type="checkbox"
-                        className="size-4 accent-forest"
+                        className="size-4 accent-verde-claro"
                         checked={checked}
                         onChange={(e) =>
                           setContactRoles((r) => {
@@ -315,7 +314,7 @@ function DealForm({
                     {checked && (
                       <NativeSelect
                         aria-label={`Papel de ${c.name}`}
-                        className="h-7 w-auto text-xs"
+                        className="w-auto text-xs"
                         value={contactRoles[c.id] ?? ''}
                         onChange={(e) => setContactRoles((r) => ({ ...r, [c.id]: (e.target.value || null) as Role | null }))}
                       >
@@ -341,7 +340,7 @@ function DealForm({
           {courtsFromLocations > 0 && String(courtsFromLocations) !== courtCount && (
             <button
               type="button"
-              className="self-start text-xs text-primary underline underline-offset-4"
+              className="self-start text-xs underline underline-offset-4"
               onClick={() => setValue('court_count', String(courtsFromLocations), { shouldValidate: true })}
             >
               Usar soma dos locais ({courtsFromLocations})
@@ -354,7 +353,7 @@ function DealForm({
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <Label htmlFor="deal-value">Valor anual (R$)</Label>
           {computedValue != null ? (
-            <p id="deal-value" className="flex h-8 items-center font-display text-2xl leading-none text-primary">
+            <p id="deal-value" className="flex h-11 items-center font-display text-2xl leading-none">
               {formatBRL(computedValue)}
             </p>
           ) : (
@@ -374,7 +373,7 @@ function DealForm({
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={isSubmitting} className={actionButtonClass}>
+        <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Salvando…' : 'Salvar'}
         </Button>
       </DialogFooter>

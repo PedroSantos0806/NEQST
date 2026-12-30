@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { NativeSelect } from '@/components/form'
-import { EmptyState, PageHeader, actionButtonClass } from '@/components/common'
+import { EmptyState, PageHeader } from '@/components/common'
 import { COMPANY_TYPE_LABEL, formatCnpj, options, profileLabel } from '@/lib/format'
 import { friendlyError } from '@/lib/errors'
 import { useCompanies } from './api'
@@ -34,7 +34,7 @@ export function CompaniesPage() {
         title="Empresas"
         count={data?.length}
         actions={
-          <Button className={actionButtonClass} onClick={() => setCreating(true)}>
+          <Button onClick={() => setCreating(true)}>
             <Plus aria-hidden /> Nova empresa
           </Button>
         }
@@ -65,14 +65,14 @@ export function CompaniesPage() {
           description={data?.length ? 'Ajuste a busca ou o filtro.' : 'Cadastre o primeiro operador, clube ou marca.'}
           action={
             !data?.length && (
-              <Button className={actionButtonClass} onClick={() => setCreating(true)}>
+              <Button variant="outline" onClick={() => setCreating(true)}>
                 <Plus aria-hidden /> Nova empresa
               </Button>
             )
           }
         />
       ) : (
-        <div className="rounded-xl border border-border bg-card">
+        <div className="rounded-lg bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -93,7 +93,7 @@ export function CompaniesPage() {
                   onClick={() => navigate(`/empresas/${c.id}`)}
                   onKeyDown={(e) => e.key === 'Enter' && navigate(`/empresas/${c.id}`)}
                 >
-                  <TableCell className="font-medium">{c.name}</TableCell>
+                  <TableCell className="">{c.name}</TableCell>
                   <TableCell>
                     <Badge variant="secondary">{COMPANY_TYPE_LABEL[c.type]}</Badge>
                   </TableCell>

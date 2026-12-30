@@ -20,7 +20,7 @@ export function ContactsTable({
 }) {
   const remove = useDeleteContact()
   return (
-    <div className="rounded-xl border border-border bg-card">
+    <div className="rounded-lg bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -37,7 +37,7 @@ export function ContactsTable({
         <TableBody>
           {rows.map((c) => (
             <TableRow key={c.id}>
-              <TableCell className="font-medium">
+              <TableCell className="">
                 <Link to={`/contatos/${c.id}`} className="underline-offset-4 hover:underline">
                   {c.name}
                 </Link>

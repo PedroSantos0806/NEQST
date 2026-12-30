@@ -171,14 +171,14 @@ function Column({
   const staleCount = deals.filter((d) => isStale(d, stage)).length
 
   return (
-    <section aria-label={stage.name} className="flex w-72 shrink-0 flex-col rounded-xl bg-secondary/60">
-      <header className="flex flex-col gap-1 border-b border-border/70 px-3 pt-3 pb-2" title={stage.exit_criteria ?? undefined}>
+    <section aria-label={stage.name} className="flex w-72 shrink-0 flex-col rounded-lg border-2 border-verde">
+      <header className="flex flex-col gap-1 bg-verde px-3 pt-3 pb-2 text-areia" title={stage.exit_criteria ?? undefined}>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="truncate text-xl leading-none text-primary">{stage.name}</h2>
+          <h2 className="truncate text-xl leading-none">{stage.name}</h2>
           <button
             type="button"
             onClick={onAdd}
-            className="grid size-6 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="grid size-9 -my-1.5 -mr-1.5 pointer-coarse:size-11 place-items-center rounded-md hover:bg-areia hover:text-verde-escuro focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-label={`Novo negócio em ${stage.name}`}
           >
             <Plus className="size-4" aria-hidden />
@@ -187,10 +187,10 @@ function Column({
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-display text-2xl leading-none">
             {deals.length}
-            <span className="ml-2 text-lg text-accent">{formatCompactBRL(total)}</span>
+            <span className="ml-2 text-base">{formatCompactBRL(total)}</span>
           </span>
-          <span className="text-xs text-muted-foreground">
-            {staleCount > 0 && <span className="mr-2 font-semibold text-[#8a5a1f]">{staleCount} parado{staleCount > 1 ? 's' : ''}</span>}
+          <span className="text-xs">
+            {staleCount > 0 && <span className="mr-2">{staleCount} parado{staleCount > 1 ? 's' : ''}</span>}
             {showProbability && stage.probability != null && `${stage.probability}%`}
           </span>
         </div>
@@ -198,7 +198,7 @@ function Column({
       <SortableContext id={stage.id} items={ids} strategy={verticalListSortingStrategy}>
         <div
           ref={setNodeRef}
-          className={cn('flex min-h-24 flex-1 flex-col gap-2 p-2 transition-colors', isOver && 'bg-accent/10')}
+          className={cn('flex min-h-24 flex-1 flex-col gap-2 p-2 transition-colors', isOver && 'bg-white')}
         >
           {deals.map((deal) => (
             <SortableCard key={deal.id} deal={deal} stage={stage} actions={actions} />

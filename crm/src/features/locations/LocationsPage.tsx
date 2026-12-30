@@ -3,7 +3,7 @@ import { Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/form'
-import { EmptyState, PageHeader, actionButtonClass } from '@/components/common'
+import { EmptyState, PageHeader } from '@/components/common'
 import { LOCATION_STATUS_LABEL, options } from '@/lib/format'
 import { friendlyError } from '@/lib/errors'
 import { useLocations, type LocationListItem } from './api'
@@ -34,7 +34,7 @@ export function LocationsPage() {
         title="Locais"
         count={data?.length}
         actions={
-          <Button className={actionButtonClass} onClick={() => setEditing('new')}>
+          <Button onClick={() => setEditing('new')}>
             <Plus aria-hidden /> Novo local
           </Button>
         }
@@ -55,7 +55,7 @@ export function LocationsPage() {
         </NativeSelect>
         {rows.length > 0 && (
           <p className="ml-auto text-sm text-muted-foreground">
-            <span className="font-display text-xl text-primary">{totalCourts}</span> quadras
+            <span className="font-display text-xl">{totalCourts}</span> quadras
           </p>
         )}
       </div>

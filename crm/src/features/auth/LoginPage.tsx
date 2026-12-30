@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
+import logo from '@/marca/logo-verde-e-limao.svg'
 import { useAuth } from './auth-context'
 
 const schema = z.object({
@@ -71,22 +72,20 @@ export function LoginPage() {
   return (
     <main className="grid min-h-svh place-items-center bg-background px-4">
       <div className="w-full max-w-sm">
-        <p className="mb-6 text-center font-display text-6xl leading-none tracking-wider text-primary">
-          NEQST
-        </p>
+        <img src={logo} alt="Neqst" className="mb-8 h-auto w-34" />
         <Card>
           <CardHeader>
-            <CardTitle className="font-display text-2xl tracking-wide">Entrar no CRM</CardTitle>
+            <CardTitle>Entrar no CRM</CardTitle>
             <CardDescription>Acesso restrito ao time NEQST.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {redirectError && (
-              <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+              <p role="alert" className="aviso">
                 {redirectError}
               </p>
             )}
             {sentTo ? (
-              <p className="rounded-lg bg-muted p-3 text-sm">
+              <p className="aviso">
                 Enviamos um link de acesso para <strong>{sentTo}</strong>. Abra o e-mail e clique no link
                 para entrar.
               </p>
@@ -102,12 +101,11 @@ export function LoginPage() {
                     aria-invalid={!!errors.email}
                     {...register('email')}
                   />
-                  {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                  {errors.email && <p className="text-xs">{errors.email.message}</p>}
                 </div>
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-10 bg-accent text-accent-foreground hover:bg-accent/85"
                 >
                   {isSubmitting ? 'Enviando…' : 'Receber link de acesso'}
                 </Button>
@@ -118,7 +116,7 @@ export function LoginPage() {
               ou
               <Separator className="flex-1" />
             </div>
-            <Button type="button" variant="outline" className="h-10" onClick={onGoogle}>
+            <Button type="button" variant="outline" onClick={onGoogle}>
               Entrar com Google
             </Button>
           </CardContent>

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
-import { EmptyState, actionButtonClass } from '@/components/common'
+import { EmptyState } from '@/components/common'
 import { DEAL_CONTACT_ROLE_LABEL, formatBRL, formatPhone, profileLabel } from '@/lib/format'
 import { friendlyError, missingRequiredFields, toastError } from '@/lib/errors'
 import { useDealActivities, type ActivityItem } from '@/features/activities/api'
@@ -92,25 +92,19 @@ export function DealDetailPage() {
       <div>
         <Link
           to={`/?funil=${d.pipeline_id}`}
-          className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="mb-3 inline-flex items-center gap-1 text-sm hover:underline underline-offset-4"
         >
           <ArrowLeft className="size-4" aria-hidden /> {pipeline?.name ?? 'Funis'}
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-5xl leading-none text-primary">{d.title}</h1>
+            <h1 className="text-4xl leading-tight text-balance">{d.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              <Badge
-                className={cn(
-                  d.status === 'won' && 'bg-sage/40 text-ink',
-                  d.status === 'lost' && 'bg-destructive/15 text-destructive',
-                  d.status === 'open' && 'bg-secondary text-secondary-foreground',
-                )}
-              >
+              <Badge variant={d.status === 'won' ? 'destaque' : d.status === 'lost' ? 'outline' : 'default'}>
                 {STATUS_LABEL[d.status]}
               </Badge>
               {d.company && (
-                <Link to={`/empresas/${d.company.id}`} className="font-medium text-foreground/80 underline-offset-4 hover:underline">
+                <Link to={`/empresas/${d.company.id}`} className="text-foreground underline-offset-4 hover:underline">
                   {d.company.name}
                 </Link>
               )}
@@ -124,10 +118,10 @@ export function DealDetailPage() {
             </Button>
             {isOpen && isSales && (
               <>
-                <Button className="bg-sage text-ink hover:bg-sage/85" onClick={() => setClosing('won')}>
+                <Button onClick={() => setClosing('won')}>
                   <Trophy aria-hidden /> Ganho
                 </Button>
-                <Button variant="destructive" onClick={() => setClosing('lost')}>
+                <Button variant="outline" onClick={() => setClosing('lost')}>
                   <XCircle aria-hidden /> Perdido
                 </Button>
               </>
@@ -164,12 +158,12 @@ export function DealDetailPage() {
                 title={s.exit_criteria ?? undefined}
                 onClick={() => moveTo(s.id)}
                 className={cn(
-                  'min-w-28 flex-1 rounded-md px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-default',
+                  'min-h-11 min-w-28 flex-1 rounded-lg border-2 border-foreground px-3 py-1.5 text-xs whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default',
                   current
-                    ? 'bg-primary text-primary-foreground'
+                    ? 'border-verde-claro bg-verde-claro text-white'
                     : passed
-                      ? 'bg-primary/25 text-primary hover:bg-primary/35'
-                      : 'bg-secondary text-muted-foreground hover:bg-muted',
+                      ? 'bg-foreground text-areia'
+                      : 'enabled:hover:bg-white',
                 )}
               >
                 {s.name}
@@ -180,17 +174,17 @@ export function DealDetailPage() {
       )}
 
       {isOpen && open.length === 0 && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm">
-          <span className="flex items-center gap-2 font-medium text-destructive">
+        <div role="alert" className="aviso flex flex-wrap items-center justify-between gap-3">
+          <span className="flex items-center gap-2">
             <CircleAlert className="size-4" aria-hidden /> Este negócio não tem próxima atividade.
           </span>
-          <Button size="sm" className={actionButtonClass} onClick={() => askNext('Todo negócio aberto precisa de um próximo passo')}>
+          <Button size="sm" variant="areia" onClick={() => askNext('Todo negócio aberto precisa de um próximo passo')}>
             Agendar agora
           </Button>
         </div>
       )}
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Info label="Valor anual" value={formatBRL(d.value)} big />
         <Info label="Quadras" value={d.court_count != null ? String(d.court_count) : '—'} big />
         <Info label="Preço / quadra / mês" value={formatBRL(d.price_per_court)} />
@@ -207,8 +201,8 @@ export function DealDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_minmax(0,24rem)]">
         <div className="flex flex-col gap-6">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-border bg-card p-4">
-              <h2 className="mb-2 text-xl text-primary">Locais</h2>
+            <div className="rounded-lg bg-card p-4">
+              <h2 className="mb-2 text-xl">Locais</h2>
               {d.deal_locations.length ? (
                 <ul className="flex flex-col gap-1 text-sm">
                   {d.deal_locations.map(({ location: l }) =>
@@ -224,14 +218,14 @@ export function DealDetailPage() {
                 <p className="text-sm text-muted-foreground">Nenhum local ligado.</p>
               )}
             </div>
-            <div className="rounded-xl border border-border bg-card p-4">
-              <h2 className="mb-2 text-xl text-primary">Contatos</h2>
+            <div className="rounded-lg bg-card p-4">
+              <h2 className="mb-2 text-xl">Contatos</h2>
               {d.deal_contacts.length ? (
                 <ul className="flex flex-col gap-2 text-sm">
                   {d.deal_contacts.map(({ contact: c, role }) =>
                     c ? (
                       <li key={c.id}>
-                        <span className="font-medium">{c.name}</span>
+                        <span className="">{c.name}</span>
                         {role && <Badge variant="secondary" className="ml-2">{DEAL_CONTACT_ROLE_LABEL[role]}</Badge>}
                         <span className="block text-xs text-muted-foreground">
                           {[c.job_title, formatPhone(c.phone), c.email].filter(Boolean).join(' · ')}
@@ -248,8 +242,8 @@ export function DealDetailPage() {
 
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-3xl text-primary">Atividades</h2>
-              <Button className={actionButtonClass} onClick={() => setActivityForm({})}>
+              <h2 className="text-3xl">Atividades</h2>
+              <Button variant="outline" onClick={() => setActivityForm({})}>
                 <Plus aria-hidden /> Nova atividade
               </Button>
             </div>
@@ -265,7 +259,7 @@ export function DealDetailPage() {
             )}
             {done.length > 0 && (
               <div className="mt-3">
-                <button type="button" className="text-sm text-primary underline underline-offset-4" onClick={() => setShowDone((v) => !v)}>
+                <button type="button" className="text-sm underline underline-offset-4" onClick={() => setShowDone((v) => !v)}>
                   {showDone ? 'Esconder' : 'Ver'} concluídas ({done.length})
                 </button>
                 {showDone && (
@@ -278,7 +272,7 @@ export function DealDetailPage() {
           </div>
 
           <div>
-            <h2 className="mb-3 text-3xl text-primary">Notas</h2>
+            <h2 className="mb-3 text-3xl">Notas</h2>
             <form
               className="flex flex-col gap-2"
               onSubmit={(e) => {
@@ -305,13 +299,13 @@ export function DealDetailPage() {
                 onChange={(e) => setNote(e.target.value)}
                 className="bg-card"
               />
-              <Button type="submit" disabled={!note.trim() || addNote.isPending} className={cn(actionButtonClass, 'self-end')}>
+              <Button type="submit" disabled={!note.trim() || addNote.isPending} className={cn('self-end')}>
                 {addNote.isPending ? 'Salvando…' : 'Salvar nota'}
               </Button>
             </form>
             <ul className="mt-4 flex flex-col gap-3">
               {(notes.data ?? []).map((n) => (
-                <li key={n.id} className="rounded-xl border border-border bg-card p-3">
+                <li key={n.id} className="rounded-lg bg-card p-3">
                   <p className="text-sm whitespace-pre-line">{n.body}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {profileLabel(n.author)} · {dateFmt.format(new Date(n.created_at))}
@@ -323,7 +317,7 @@ export function DealDetailPage() {
         </div>
 
         <aside>
-          <h2 className="mb-3 text-3xl text-primary">Linha do tempo</h2>
+          <h2 className="mb-3 text-3xl">Linha do tempo</h2>
           {timeline.isLoading ? (
             <p className="text-sm text-muted-foreground">Carregando…</p>
           ) : (
@@ -357,12 +351,12 @@ export function DealDetailPage() {
 
 function Info({ label, value, big, warn, hint }: { label: string; value: string; big?: boolean; warn?: boolean; hint?: string }) {
   return (
-    <div className={cn('rounded-xl border bg-card px-3 py-2.5', warn ? 'border-ochre bg-[#f7ece0]' : 'border-border')} title={hint}>
-      <dt className="text-xs tracking-wide text-muted-foreground uppercase">{label}</dt>
-      <dd className={cn('mt-0.5 leading-tight', big ? 'font-display text-3xl text-primary' : 'text-sm font-medium', warn && 'text-[#8a5a1f]')}>
+    <div className={cn('rounded-lg border-2 bg-card px-3 py-2.5', warn ? 'border-laranja' : 'border-transparent')} title={hint}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={cn('mt-0.5 leading-tight', big ? 'font-display text-2xl' : 'text-sm', warn && big && 'text-laranja')}>
         {value}
       </dd>
-      {hint && <p className="mt-0.5 text-xs text-[#8a5a1f]">{hint}</p>}
+      {hint && <p className="mt-0.5 text-xs">{hint}</p>}
     </div>
   )
 }

@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, NativeSelect } from '@/components/form'
-import { actionButtonClass } from '@/components/common'
 import { ACTIVITY_TYPE_LABEL, emptyToNull, options, profileLabel } from '@/lib/format'
 import { toastError } from '@/lib/errors'
 import { useAuth } from '@/features/auth/auth-context'
@@ -52,7 +51,7 @@ export function ActivityFormDialog({ open, onOpenChange, dealId, dealTitle, acti
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl tracking-wide">
+          <DialogTitle>
             {activity ? 'Editar atividade' : next ? 'Qual é a próxima atividade?' : 'Nova atividade'}
           </DialogTitle>
           <DialogDescription>{next ? `${next.reason}${dealTitle ? ` · ${dealTitle}` : ''}` : dealTitle}</DialogDescription>
@@ -166,7 +165,7 @@ function ActivityForm({
         <Button type="button" variant="outline" onClick={onDone}>
           {next ? 'Agora não' : 'Cancelar'}
         </Button>
-        <Button type="submit" disabled={isSubmitting} className={actionButtonClass}>
+        <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Salvando…' : 'Agendar'}
         </Button>
       </DialogFooter>

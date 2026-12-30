@@ -4,7 +4,7 @@ import { ArrowLeft, ExternalLink, Pencil, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { ConfirmDelete, EmptyState, actionButtonClass } from '@/components/common'
+import { ConfirmDelete, EmptyState } from '@/components/common'
 import { COMPANY_TYPE_LABEL, formatCnpj, profileLabel } from '@/lib/format'
 import { friendlyError, toastError } from '@/lib/errors'
 import { useLocations, type LocationListItem } from '@/features/locations/api'
@@ -49,18 +49,18 @@ export function CompanyDetailPage() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <Link to="/empresas" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <Link to="/empresas" className="mb-3 inline-flex items-center gap-1 text-sm hover:underline underline-offset-4">
           <ArrowLeft className="size-4" aria-hidden /> Empresas
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-5xl leading-none text-primary">{c.name}</h1>
+            <h1 className="text-4xl leading-tight text-balance">{c.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <Badge variant="secondary">{COMPANY_TYPE_LABEL[c.type]}</Badge>
               {c.cnpj && <span>CNPJ {formatCnpj(c.cnpj)}</span>}
               {c.website && (
                 <a href={c.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground">
-                  {c.website.replace(/^https?:\/\//, '')} <ExternalLink className="size-3" aria-hidden />
+                  {c.website.replace(/^https?:\/\//, '')} <ExternalLink className="size-4" aria-hidden />
                 </a>
               )}
               <span>Responsável: {profileLabel(c.owner)}</span>
@@ -94,9 +94,9 @@ export function CompanyDetailPage() {
             ['Quadras', courts],
             ['Contatos', contacts.data?.length ?? 0],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-xl border border-border bg-card px-4 py-3">
-              <dt className="text-xs tracking-wide text-muted-foreground uppercase">{label}</dt>
-              <dd className="font-display text-4xl leading-none text-primary">{value}</dd>
+            <div key={label} className="rounded-lg bg-card px-4 py-3">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="font-display text-4xl leading-none">{value}</dd>
             </div>
           ))}
         </dl>
@@ -104,8 +104,8 @@ export function CompanyDetailPage() {
 
       <div>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-3xl text-primary">Locais</h2>
-          <Button className={actionButtonClass} onClick={() => setEditingLocation('new')}>
+          <h2 className="text-3xl">Locais</h2>
+          <Button variant="outline" onClick={() => setEditingLocation('new')}>
             <Plus aria-hidden /> Novo local
           </Button>
         </div>
@@ -118,8 +118,8 @@ export function CompanyDetailPage() {
 
       <div>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-3xl text-primary">Contatos</h2>
-          <Button className={actionButtonClass} onClick={() => setEditingContact('new')}>
+          <h2 className="text-3xl">Contatos</h2>
+          <Button variant="outline" onClick={() => setEditingContact('new')}>
             <Plus aria-hidden /> Novo contato
           </Button>
         </div>
