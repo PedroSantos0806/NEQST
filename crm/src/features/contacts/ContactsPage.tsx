@@ -3,7 +3,7 @@ import { Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/form'
-import { EmptyState, PageHeader, actionButtonClass } from '@/components/common'
+import { EmptyState, PageHeader } from '@/components/common'
 import { LIFECYCLE_LABEL, options } from '@/lib/format'
 import { friendlyError } from '@/lib/errors'
 import { useContacts, type ContactListItem } from './api'
@@ -34,7 +34,7 @@ export function ContactsPage() {
         title="Contatos"
         count={data?.length}
         actions={
-          <Button className={actionButtonClass} onClick={() => setEditing('new')}>
+          <Button onClick={() => setEditing('new')}>
             <Plus aria-hidden /> Novo contato
           </Button>
         }

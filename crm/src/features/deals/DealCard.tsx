@@ -52,24 +52,24 @@ export const DealCard = forwardRef<HTMLDivElement, Props>(function DealCard(
       ref={ref}
       {...props}
       className={cn(
-        'group relative flex touch-none flex-col gap-2 rounded-lg border bg-card p-3 text-left text-sm outline-none select-none',
-        'cursor-grab focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing',
-        stale ? 'border-ochre bg-[#f7ece0]' : 'border-border',
-        dragging && 'opacity-40',
-        overlay && 'rotate-1 shadow-md',
+        'group relative flex touch-none flex-col gap-2 rounded-lg border-2 bg-card p-3 text-left text-sm outline-none select-none',
+        'cursor-grab focus-visible:ring-3 focus-visible:ring-ring active:cursor-grabbing',
+        stale ? 'border-laranja' : 'border-transparent',
+        dragging && 'border-dashed border-foreground bg-transparent *:invisible',
+        overlay && 'rotate-1 border-foreground',
         className,
       )}
       data-stale={stale || undefined}
     >
       <div className="flex items-start gap-2">
-        <p className="min-w-0 flex-1 leading-snug font-semibold">{deal.title}</p>
+        <p className="min-w-0 flex-1 leading-snug">{deal.title}</p>
         {actions && (
           // Eventos do menu (inclusive do portal) não podem chegar ao card, que abre a edição no clique.
           <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={`Ações de ${deal.title}`}
-              className="-mt-1 -mr-1 rounded-md p-1 text-muted-foreground opacity-70 outline-none hover:bg-muted hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
+              className="-mt-1 -mr-1 rounded-md p-1.5 outline-none hover:bg-foreground hover:text-areia focus-visible:ring-2 focus-visible:ring-ring"
             >
               <MoreHorizontal className="size-4" aria-hidden />
             </DropdownMenuTrigger>
@@ -91,10 +91,10 @@ export const DealCard = forwardRef<HTMLDivElement, Props>(function DealCard(
 
       {(deal.company || locations.length > 0) && (
         <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-          {deal.company && <span className="font-medium text-foreground/80">{deal.company.name}</span>}
+          {deal.company && <span className="text-foreground">{deal.company.name}</span>}
           {locations.length > 0 && (
             <span className="flex items-center gap-1">
-              <MapPin className="size-3 shrink-0" aria-hidden />
+              <MapPin className="size-4 shrink-0" aria-hidden />
               <span className="truncate">{locations.join(', ')}</span>
             </span>
           )}
@@ -102,7 +102,7 @@ export const DealCard = forwardRef<HTMLDivElement, Props>(function DealCard(
       )}
 
       <div className="flex items-end justify-between gap-2">
-        <span className="font-display text-2xl leading-none text-primary">{deal.value != null ? formatBRL(deal.value) : '—'}</span>
+        <span className="font-display text-2xl leading-none">{deal.value != null ? formatBRL(deal.value) : '—'}</span>
         {deal.court_count != null && (
           <span className="text-xs text-muted-foreground">
             <span className="font-display text-base text-foreground">{deal.court_count}</span> quadras
@@ -114,32 +114,33 @@ export const DealCard = forwardRef<HTMLDivElement, Props>(function DealCard(
         <p
           className={cn(
             'flex items-center gap-1 text-xs',
-            isOverdue(next.due_at) ? 'font-medium text-destructive' : 'text-muted-foreground',
+            
           )}
         >
-          <CalendarClock className="size-3 shrink-0" aria-hidden />
+          <CalendarClock className="size-4 shrink-0" aria-hidden />
           <span className="truncate">
+            {isOverdue(next.due_at) && 'Atrasada · '}
             {next.due_at ? `${formatShortDate(next.due_at)} · ` : ''}
             {next.title}
           </span>
         </p>
       ) : (
-        <p className="flex items-center gap-1 text-xs font-medium text-destructive">
-          <CircleAlert className="size-3 shrink-0" aria-hidden /> Sem próxima atividade
+        <p className="flex items-center gap-1 text-xs">
+          <CircleAlert className="size-4 shrink-0" aria-hidden /> Sem próxima atividade
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2 text-xs">
+      <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs">
         <span
-          className={cn('flex items-center gap-1', stale ? 'font-semibold text-[#8a5a1f]' : 'text-muted-foreground')}
+          className={cn('flex items-center gap-1', !stale && 'text-muted-foreground')}
           title={stage?.alert_days ? `Alerta após ${stage.alert_days} dias na etapa` : undefined}
         >
-          <AlarmClock className="size-3" aria-hidden />
+          <AlarmClock className={cn('size-4', stale && 'text-laranja')} aria-hidden />
           {days} {days === 1 ? 'dia' : 'dias'} na etapa{stale && ' · parado'}
         </span>
         {deal.owner && (
           <span
-            className="grid size-6 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
+            className="grid size-7 place-items-center rounded-sm bg-verde text-xs text-areia"
             title={owner}
             aria-label={`Responsável: ${owner}`}
           >

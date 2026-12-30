@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
-import { EmptyState, actionButtonClass } from '@/components/common'
+import { EmptyState } from '@/components/common'
 import { DEAL_CONTACT_ROLE_LABEL, LIFECYCLE_LABEL, formatBRL, formatPhone, profileLabel } from '@/lib/format'
 import { friendlyError, toastError, unwrap } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
@@ -86,17 +86,17 @@ export function ContactDetailPage() {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <Link to="/contatos" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <Link to="/contatos" className="mb-3 inline-flex items-center gap-1 text-sm hover:underline underline-offset-4">
           <ArrowLeft className="size-4" aria-hidden /> Contatos
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-5xl leading-none text-primary">{c.name}</h1>
+            <h1 className="text-4xl leading-tight text-balance">{c.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
               <Badge variant="secondary">{LIFECYCLE_LABEL[c.lifecycle_stage]}</Badge>
               {c.job_title && <span>{c.job_title}</span>}
               {c.company ? (
-                <Link to={`/empresas/${c.company.id}`} className="font-medium text-foreground/80 underline-offset-4 hover:underline">
+                <Link to={`/empresas/${c.company.id}`} className="text-foreground underline-offset-4 hover:underline">
                   {c.company.name}
                 </Link>
               ) : (
@@ -109,7 +109,7 @@ export function ContactDetailPage() {
             <Button variant="outline" onClick={() => setEditing(true)}>
               <Pencil aria-hidden /> Editar
             </Button>
-            <Button className={actionButtonClass} onClick={() => setCreatingDeal(true)}>
+            <Button onClick={() => setCreatingDeal(true)}>
               <Briefcase aria-hidden /> Criar negócio
             </Button>
           </div>
@@ -120,7 +120,7 @@ export function ContactDetailPage() {
         <Info label="E-mail">
           {c.email ? (
             <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
-              <Mail className="size-3.5" aria-hidden /> {c.email}
+              <Mail className="size-4" aria-hidden /> {c.email}
             </a>
           ) : (
             '—'
@@ -130,10 +130,10 @@ export function ContactDetailPage() {
           {c.phone ? (
             <span className="inline-flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1">
-                <Phone className="size-3.5" aria-hidden /> {formatPhone(c.phone)}
+                <Phone className="size-4" aria-hidden /> {formatPhone(c.phone)}
               </span>
-              <a href={`https://wa.me/${c.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
-                <MessageCircle className="size-3.5" aria-hidden /> WhatsApp
+              <a href={`https://wa.me/${c.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+                <MessageCircle className="size-4" aria-hidden /> WhatsApp
               </a>
             </span>
           ) : (
@@ -147,20 +147,20 @@ export function ContactDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_minmax(0,24rem)]">
         <div className="flex flex-col gap-6">
           <div>
-            <h2 className="mb-3 text-3xl text-primary">Negócios</h2>
+            <h2 className="mb-3 text-3xl">Negócios</h2>
             {deals.data?.length ? (
               <ul className="flex flex-col gap-2">
                 {deals.data.map(({ deal: d, role }) =>
                   d ? (
-                    <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
-                      <Link to={`/negocios/${d.id}`} className="font-medium underline-offset-4 hover:underline">
+                    <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-card px-3 py-2 text-sm">
+                      <Link to={`/negocios/${d.id}`} className="underline-offset-4 hover:underline">
                         {d.title}
                       </Link>
                       <span className="flex items-center gap-2 text-muted-foreground">
                         {allStages.find((s) => s.id === d.stage_id)?.name}
                         <Badge variant="secondary">{STATUS_LABEL[d.status]}</Badge>
                         {role && <Badge variant="outline">{DEAL_CONTACT_ROLE_LABEL[role]}</Badge>}
-                        <span className="font-display text-lg text-primary">{formatBRL(d.value)}</span>
+                        <span className="font-display text-lg">{formatBRL(d.value)}</span>
                       </span>
                     </li>
                   ) : null,
@@ -172,7 +172,7 @@ export function ContactDetailPage() {
           </div>
 
           <div>
-            <h2 className="mb-3 text-3xl text-primary">Notas</h2>
+            <h2 className="mb-3 text-3xl">Notas</h2>
             <form
               className="flex flex-col gap-2"
               onSubmit={(e) => {
@@ -192,13 +192,13 @@ export function ContactDetailPage() {
               }}
             >
               <Textarea aria-label="Nova nota" rows={3} value={note} onChange={(e) => setNote(e.target.value)} className="bg-card" />
-              <Button type="submit" disabled={!note.trim() || addNote.isPending} className={`${actionButtonClass} self-end`}>
+              <Button type="submit" disabled={!note.trim() || addNote.isPending} variant="outline" className="self-end">
                 Salvar nota
               </Button>
             </form>
             <ul className="mt-4 flex flex-col gap-3">
               {(notes.data ?? []).map((n) => (
-                <li key={n.id} className="rounded-xl border border-border bg-card p-3">
+                <li key={n.id} className="rounded-lg bg-card p-3">
                   <p className="text-sm whitespace-pre-line">{n.body}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {profileLabel(n.author)} · {dateFmt.format(new Date(n.created_at))}
@@ -210,7 +210,7 @@ export function ContactDetailPage() {
         </div>
 
         <aside>
-          <h2 className="mb-3 text-3xl text-primary">Linha do tempo</h2>
+          <h2 className="mb-3 text-3xl">Linha do tempo</h2>
           {timeline.isLoading ? (
             <p className="text-sm text-muted-foreground">Carregando…</p>
           ) : (
@@ -227,8 +227,8 @@ export function ContactDetailPage() {
 
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-card px-3 py-2.5">
-      <dt className="text-xs tracking-wide text-muted-foreground uppercase">{label}</dt>
+    <div className="rounded-lg bg-card px-3 py-2.5">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 text-sm">{children}</dd>
     </div>
   )

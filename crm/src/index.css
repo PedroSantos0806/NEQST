@@ -1,59 +1,69 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/archivo";
-@import "@fontsource/bebas-neue";
+/* Cópia de ../../marca/tokens.css: o CRM é publicado sozinho, sem o resto
+   do repositório. Mudou lá, copie para cá. */
+@import "./marca/tokens.css";
 
-@custom-variant dark (&:is(.dark *));
+/* As cores da marca, com os nomes do guia (marca/README.md). Não há cinza,
+   tom intermediário nem opacidade: a hierarquia vem do tamanho. */
+@theme inline {
+  --color-verde-escuro: var(--neqst-verde-escuro);
+  --color-verde: var(--neqst-verde);
+  --color-verde-claro: var(--neqst-verde-claro);
+  --color-areia: var(--neqst-areia);
+  --color-laranja: var(--neqst-laranja);
+  --color-veu: var(--neqst-veu);
 
-/* Paleta NEQST (CLAUDE.md > Identidade visual) */
-@theme {
-  --color-forest: #2f4629;
-  --color-ink: #0a0e0b;
-  --color-mauve: #e6dde2;
-  --color-ochre: #c49051;
-  --color-sage: #74b69d;
-  --color-mist: #6d9cb7;
+  /* Os nomes que os componentes do shadcn esperam. */
+  --color-background: var(--neqst-areia);
+  --color-foreground: var(--neqst-verde-escuro);
+  --color-card: #ffffff;
+  --color-card-foreground: var(--neqst-verde-escuro);
+  --color-popover: #ffffff;
+  --color-popover-foreground: var(--neqst-verde-escuro);
+  --color-primary: var(--neqst-verde-claro);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--neqst-areia);
+  --color-secondary-foreground: var(--neqst-verde-escuro);
+  --color-muted: var(--neqst-areia);
+  --color-muted-foreground: var(--neqst-verde-escuro);
+  --color-accent: var(--neqst-verde-escuro);
+  --color-accent-foreground: var(--neqst-areia);
+  /* O guia ainda não tem cor de erro: quem avisa é o ícone e o texto. */
+  --color-destructive: var(--neqst-verde-escuro);
+  --color-border: var(--neqst-verde-claro);
+  --color-input: var(--neqst-verde);
+  --color-ring: var(--neqst-verde-claro);
+  --color-sidebar: var(--neqst-verde-escuro);
+  --color-sidebar-foreground: var(--neqst-areia);
+  --color-sidebar-primary: var(--neqst-areia);
+  --color-sidebar-primary-foreground: var(--neqst-verde-escuro);
+  --color-sidebar-accent: var(--neqst-verde);
+  --color-sidebar-accent-foreground: var(--neqst-areia);
+  --color-sidebar-border: var(--neqst-verde);
+  --color-sidebar-ring: var(--neqst-areia);
 }
 
-@theme inline {
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
-  --font-heading: 'Bebas Neue', var(--font-sans);
-  --font-display: 'Bebas Neue', var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
+@theme {
+  --font-sans: Outfit, system-ui, sans-serif;
+
+  /* A Outfit da marca tem um peso só. */
+  --font-weight-normal: 500;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1.0625rem;
+
+  --radius-xs: 4px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
   --radius-xl: 12px;
   --radius-2xl: 12px;
   --radius-3xl: 12px;
@@ -61,51 +71,44 @@
 }
 
 :root {
-  --radius: 10px;
-  --background: #e6dde2;          /* malva claro */
-  --foreground: #0a0e0b;          /* quase-preto */
-  --card: #f6f2f4;
-  --card-foreground: #0a0e0b;
-  --popover: #ffffff;
-  --popover-foreground: #0a0e0b;
-  --primary: #2f4629;             /* verde-floresta */
-  --primary-foreground: #f6f2f4;
-  --secondary: #d8ccd3;
-  --secondary-foreground: #0a0e0b;
-  --muted: #ddd2d8;
-  --muted-foreground: #4a4f4b;
-  --accent: #c49051;              /* ocre */
-  --accent-foreground: #0a0e0b;
-  --destructive: #b3432f;
-  --border: #cbbec5;
-  --input: #cbbec5;
-  --ring: #c49051;
-  --chart-1: #2f4629;
-  --chart-2: #c49051;
-  --chart-3: #74b69d;
-  --chart-4: #6d9cb7;
-  --chart-5: #0a0e0b;
-  --sidebar: #2f4629;
-  --sidebar-foreground: #e6dde2;
-  --sidebar-primary: #c49051;
-  --sidebar-primary-foreground: #0a0e0b;
-  --sidebar-accent: #3c5735;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #3c5735;
-  --sidebar-ring: #c49051;
+  --radius: 6px;
+  /* O aviso flutuante (sonner) lê estas direto. */
+  --popover: var(--neqst-verde);
+  --popover-foreground: var(--neqst-areia);
+  --border: var(--neqst-verde);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   html {
     @apply font-sans;
+    font-synthesis: none;
+    font-weight: 500;
   }
   body {
     @apply bg-background text-foreground antialiased;
   }
-  h1, h2, h3 {
-    @apply font-display tracking-wide;
+  h1, h2, h3, strong, b {
+    font-weight: 500;
   }
+  ::placeholder {
+    color: var(--neqst-verde-claro);
+    opacity: 1;
+  }
+}
+
+/* Número: algarismos de largura fixa, para a coluna alinhar. */
+@utility font-display {
+  font-variant-numeric: tabular-nums;
+}
+
+/* O aviso da marca: verde com texto areia. */
+@utility aviso {
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--neqst-verde);
+  color: var(--neqst-areia);
+  font-size: 1rem;
 }

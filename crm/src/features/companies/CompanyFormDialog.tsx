@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, NativeSelect } from '@/components/form'
-import { actionButtonClass } from '@/components/common'
 import { COMPANY_TYPE_LABEL, emptyToNull, formatCnpj, isValidCnpj, onlyDigits, options, profileLabel } from '@/lib/format'
 import { toastError } from '@/lib/errors'
 import { useProfiles } from '@/features/team/api'
@@ -37,7 +36,7 @@ export function CompanyFormDialog({ open, onOpenChange, company, onSaved }: Prop
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl tracking-wide">
+          <DialogTitle>
             {company ? 'Editar empresa' : 'Nova empresa'}
           </DialogTitle>
         </DialogHeader>
@@ -150,7 +149,7 @@ function CompanyForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={isSubmitting} className={actionButtonClass}>
+        <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Salvando…' : 'Salvar'}
         </Button>
       </DialogFooter>

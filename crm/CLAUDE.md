@@ -79,7 +79,7 @@ supabase/
 
 ## Identidade visual
 
-Segue o guia da marca em [`../marca/README.md`](../marca/README.md): cores de `marca/tokens.css`, fonte Outfit e logo de `marca/logo/`. O `src/index.css` ainda está na paleta anterior (malva, ocre, Bebas Neue e Archivo) até ser migrado.
+Segue o guia da marca em [`../marca/README.md`](../marca/README.md): cores de `marca/tokens.css`, fonte Outfit e logo de `marca/logo/`. As classes do Tailwind usam os nomes do guia (`bg-verde-claro`, `text-areia`, `aviso`); não use cinza, opacidade nem sombra. `src/marca/` é uma cópia de `../marca/`, porque o CRM é publicado sozinho: mudou lá, copie para cá.
 
 ---
 

@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Field, NativeSelect } from '@/components/form'
-import { actionButtonClass } from '@/components/common'
 import { friendlyError } from '@/lib/errors'
 import { usePipelines } from '@/features/deals/api'
 import { useCreateDealFromContact } from './api'
@@ -29,7 +28,7 @@ export function CreateDealFromContactDialog({
     <Dialog open={!!contact} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl tracking-wide">Criar negócio</DialogTitle>
+          <DialogTitle>Criar negócio</DialogTitle>
           <DialogDescription>{contact?.name} vira oportunidade e entra na 1ª etapa do funil.</DialogDescription>
         </DialogHeader>
         <Field label="Funil" htmlFor="cd-pipeline">
@@ -46,7 +45,7 @@ export function CreateDealFromContactDialog({
             Cancelar
           </Button>
           <Button
-            className={actionButtonClass}
+           
             disabled={!effective || create.isPending || !contact}
             onClick={() =>
               contact &&

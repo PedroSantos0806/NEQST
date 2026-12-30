@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, NativeSelect } from '@/components/form'
-import { actionButtonClass } from '@/components/common'
 import { LOCATION_STATUS_LABEL, emptyToNull, options } from '@/lib/format'
 import { toastError } from '@/lib/errors'
 import { useCompanyOptions } from '@/features/companies/api'
@@ -44,7 +43,7 @@ export function LocationFormDialog({ open, onOpenChange, location, companyId }: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl tracking-wide">
+          <DialogTitle>
             {location ? 'Editar local' : 'Novo local'}
           </DialogTitle>
         </DialogHeader>
@@ -191,7 +190,7 @@ function LocationFormFields({
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={isSubmitting} className={actionButtonClass}>
+        <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Salvando…' : 'Salvar'}
         </Button>
       </DialogFooter>

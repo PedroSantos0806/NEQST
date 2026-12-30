@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -76,8 +75,8 @@ export function DealsTableView({ pipeline }: { pipeline: Pipeline }) {
           <option value="no-next">Só sem próxima atividade</option>
         </NativeSelect>
         <p className="ml-auto text-sm text-muted-foreground">
-          <span className="font-display text-xl text-primary">{rows.length}</span> negócios ·{' '}
-          <span className="font-display text-xl text-primary">{formatBRL(total)}</span>
+          <span className="font-display text-xl">{rows.length}</span> negócios ·{' '}
+          <span className="font-display text-xl">{formatBRL(total)}</span>
         </p>
       </div>
 
@@ -88,7 +87,7 @@ export function DealsTableView({ pipeline }: { pipeline: Pipeline }) {
       ) : rows.length === 0 ? (
         <EmptyState title="Nenhum negócio" description="Ajuste os filtros ou crie um negócio." />
       ) : (
-        <div className="rounded-xl border border-border bg-card">
+        <div className="rounded-lg bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -115,7 +114,7 @@ export function DealsTableView({ pipeline }: { pipeline: Pipeline }) {
                     onKeyDown={(e) => e.key === 'Enter' && navigate(`/negocios/${d.id}`)}
                   >
                     <TableCell>
-                      <span className="font-medium">{d.title}</span>
+                      <span className="">{d.title}</span>
                       {d.company && <span className="block text-xs text-muted-foreground">{d.company.name}</span>}
                     </TableCell>
                     <TableCell>
@@ -129,19 +128,21 @@ export function DealsTableView({ pipeline }: { pipeline: Pipeline }) {
                     <TableCell className="text-right font-display text-lg">{d.value != null ? formatBRL(d.value) : '—'}</TableCell>
                     <TableCell className="hidden text-right md:table-cell">{d.court_count ?? '—'}</TableCell>
                     <TableCell className="hidden text-muted-foreground lg:table-cell">{profileLabel(d.owner)}</TableCell>
-                    <TableCell className={cn('text-right', stale && 'font-semibold text-[#8a5a1f]')}>
+                    <TableCell className={'text-right tabular-nums'}>
+                      {stale && 'Parado · '}
                       {d.status === 'open' ? daysInStage(d) : '—'}
                     </TableCell>
                     <TableCell className="max-w-56">
                       {d.status !== 'open' ? (
                         <span className="text-muted-foreground">—</span>
                       ) : next ? (
-                        <span className={cn('block truncate text-xs', isOverdue(next.due_at) && 'font-semibold text-destructive')}>
+                        <span className={'block truncate text-xs'}>
+                          {isOverdue(next.due_at) && 'Atrasada · '}
                           {next.due_at && `${formatShortDate(next.due_at)} · `}
                           {next.title}
                         </span>
                       ) : (
-                        <span className="text-xs font-semibold text-destructive">Sem próxima atividade</span>
+                        <span className="text-xs">Sem próxima atividade</span>
                       )}
                     </TableCell>
                   </TableRow>

@@ -16,9 +16,9 @@ import { useState } from 'react'
 export function PageHeader({ title, count, actions }: { title: string; count?: number; actions?: ReactNode }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <h1 className="text-5xl leading-none text-primary">
+      <h1 className="text-4xl leading-tight text-balance">
         {title}
-        {count != null && <span className="ml-3 text-3xl text-accent">{count}</span>}
+        {count != null && <span className="ml-3 text-verde-claro tabular-nums">{count}</span>}
       </h1>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -27,8 +27,8 @@ export function PageHeader({ title, count, actions }: { title: string; count?: n
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-card/60 px-6 py-10 text-center">
-      <p className="font-display text-2xl tracking-wide text-primary">{title}</p>
+    <div className="rounded-lg bg-card px-6 py-10 text-center">
+      <p className="font-display text-2xl">{title}</p>
       {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
@@ -55,10 +55,10 @@ export function ConfirmDelete({
     <>
       {compact ? (
         <Button type="button" variant="ghost" size="icon-sm" aria-label={label} title={label} onClick={() => setOpen(true)}>
-          <Trash2 aria-hidden className="text-destructive" />
+          <Trash2 aria-hidden />
         </Button>
       ) : (
-        <Button type="button" variant="destructive" onClick={() => setOpen(true)}>
+        <Button type="button" variant="outline" onClick={() => setOpen(true)}>
           <Trash2 aria-hidden />
           {label}
         </Button>
@@ -72,7 +72,6 @@ export function ConfirmDelete({
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
               disabled={busy}
               onClick={async () => {
                 setBusy(true)
@@ -92,5 +91,3 @@ export function ConfirmDelete({
     </>
   )
 }
-
-export const actionButtonClass = 'bg-accent text-accent-foreground hover:bg-accent/85'

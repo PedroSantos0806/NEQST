@@ -1,6 +1,8 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { Building2, CheckSquare, Columns3, LogOut, MapPin, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import logo from '@/marca/logo-areia-e-limao.svg'
+import simbolo from '@/marca/simbolo-areia-e-limao.svg'
 import { useAuth } from '@/features/auth/auth-context'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -37,9 +39,9 @@ export function AppLayout() {
   return (
     <div className="flex min-h-svh flex-col md:flex-row">
       <aside className="flex shrink-0 items-center gap-2 bg-sidebar px-4 py-2 text-sidebar-foreground md:w-56 md:flex-col md:items-stretch md:px-3 md:py-5">
-        <span className="font-display text-3xl leading-none tracking-wider text-sidebar-primary md:mb-6 md:px-2">
-          NEQST
-        </span>
+        {/* Na barra estreita do celular só cabe o símbolo. */}
+        <img src={simbolo} alt="Neqst" className="h-7 w-auto md:hidden" />
+        <img src={logo} alt="Neqst" className="hidden h-auto w-28 self-start md:mb-8 md:ml-2.5 md:block" />
         <nav className="flex flex-1 gap-1 overflow-x-auto md:flex-col md:overflow-visible">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink
@@ -48,14 +50,14 @@ export function AppLayout() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors',
+                  'flex items-center gap-2.5 rounded-lg min-h-11 px-2.5 py-2 text-sm whitespace-nowrap transition-colors',
                   isActive
                     ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                    : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                    : 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                 )
               }
             >
-              <Icon className="size-4" aria-hidden />
+              <Icon className="size-5" aria-hidden />
               <span className="hidden sm:inline">{label}</span>
             </NavLink>
           ))}
@@ -65,7 +67,7 @@ export function AppLayout() {
             className="flex items-center gap-2 rounded-lg p-1.5 text-left text-sm outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring md:p-2"
             aria-label="Menu da conta"
           >
-            <Avatar className="size-7">
+            <Avatar className="size-8">
               {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
               <AvatarFallback className="bg-sidebar-primary text-xs text-sidebar-primary-foreground">
                 {initials(name)}

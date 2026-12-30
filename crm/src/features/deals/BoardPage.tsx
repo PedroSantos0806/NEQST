@@ -6,7 +6,7 @@ import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { EmptyState, actionButtonClass } from '@/components/common'
+import { EmptyState } from '@/components/common'
 import { formatBRL } from '@/lib/format'
 import { friendlyError, missingRequiredFields } from '@/lib/errors'
 import { boardKey, useBoard, useMoveDeal, usePipelines, type BoardDeal } from './api'
@@ -116,8 +116,8 @@ export function BoardPage() {
   return (
     <section className="flex flex-col gap-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-5xl leading-none text-primary">Funis</h1>
-        <Button className={actionButtonClass} onClick={() => setEditing({})}>
+        <h1 className="text-4xl leading-tight text-balance">Funis</h1>
+        <Button onClick={() => setEditing({})}>
           <Plus aria-hidden /> Novo negócio
         </Button>
       </header>
@@ -130,10 +130,10 @@ export function BoardPage() {
             aria-current={p.id === pipeline.id ? 'page' : undefined}
             onClick={() => setParams(view === 'tabela' ? { funil: p.id, vista: 'tabela' } : { funil: p.id })}
             className={cn(
-              'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+              'min-h-11 rounded-lg border-2 border-foreground px-4 text-sm transition-colors focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
               p.id === pipeline.id
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-card hover:bg-muted',
+                ? 'bg-foreground text-areia'
+                : 'hover:bg-white',
             )}
           >
             {p.name}
@@ -141,7 +141,7 @@ export function BoardPage() {
         ))}
       </nav>
 
-      <div role="group" aria-label="Vista" className="flex self-start rounded-lg border border-border bg-card p-0.5">
+      <div role="group" aria-label="Vista" className="flex self-start gap-2">
         {(['quadro', 'tabela'] as const).map((v) => (
           <button
             key={v}
@@ -149,8 +149,8 @@ export function BoardPage() {
             aria-pressed={view === v}
             onClick={() => setParams(v === 'tabela' ? { funil: pipeline.id, vista: 'tabela' } : { funil: pipeline.id })}
             className={cn(
-              'rounded-md px-3 py-1 text-sm font-medium',
-              view === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+              'min-h-11 rounded-lg border-2 border-foreground px-4 text-sm',
+              view === v ? 'bg-foreground text-areia' : 'hover:bg-white',
             )}
           >
             {v === 'quadro' ? 'Quadro' : 'Tabela'}
@@ -211,11 +211,12 @@ export function BoardPage() {
   )
 }
 
+/** Laranja só no número grande, com o rótulo dizendo o que é (marca/README.md). */
 function Stat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <div>
-      <dt className="text-xs tracking-wide text-muted-foreground uppercase">{label}</dt>
-      <dd className={cn('font-display text-3xl leading-none', warn ? 'text-[#8a5a1f]' : 'text-primary')}>{value}</dd>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={cn('font-display text-3xl leading-none', warn && 'text-laranja')}>{value}</dd>
     </div>
   )
 }

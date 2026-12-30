@@ -7,7 +7,7 @@ export function RequireAuth() {
 
   if (loading) {
     return (
-      <div className="grid min-h-svh place-items-center font-display text-2xl tracking-wide text-primary">
+      <div className="grid min-h-svh place-items-center font-display text-2xl">
         Carregando…
       </div>
     )

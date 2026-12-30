@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { CircleAlert, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { EmptyState, PageHeader, actionButtonClass } from '@/components/common'
+import { EmptyState, PageHeader } from '@/components/common'
 import { friendlyError } from '@/lib/errors'
 import { useAuth } from '@/features/auth/auth-context'
 import { useDealsWithoutNext } from '@/features/deals/api'
@@ -56,11 +56,11 @@ export function TasksPage() {
   const askNext = (dealId: string, dealTitle?: string) =>
     setForm({ dealId, dealTitle, next: { reason: 'Atividade concluída. Qual o próximo passo?' } })
 
-  const section = (title: string, items: ActivityItem[], tone?: 'danger') =>
+  const section = (title: string, items: ActivityItem[]) =>
     items.length > 0 && (
       <div key={title}>
-        <h2 className={cn('mb-2 text-2xl', tone === 'danger' ? 'text-destructive' : 'text-primary')}>
-          {title} <span className="text-accent">{items.length}</span>
+        <h2 className={'mb-2 text-2xl'}>
+          {title} <span className="text-verde-claro tabular-nums">{items.length}</span>
         </h2>
         <ActivityList items={items} onEdit={(a) => setForm({ activity: a })} onDealWithoutNext={askNext} />
       </div>
@@ -73,7 +73,7 @@ export function TasksPage() {
         count={openCount}
         actions={
           <>
-            <div role="group" aria-label="De quem" className="flex rounded-lg border border-border bg-card p-0.5">
+            <div role="group" aria-label="De quem" className="flex gap-2">
               {(['mine', 'team'] as const).map((s) => (
                 <button
                   key={s}
@@ -81,15 +81,15 @@ export function TasksPage() {
                   aria-pressed={scope === s}
                   onClick={() => setScope(s)}
                   className={cn(
-                    'rounded-md px-3 py-1 text-sm font-medium',
-                    scope === s ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+                    'min-h-11 rounded-lg border-2 border-foreground px-4 text-sm',
+                    scope === s ? 'bg-foreground text-areia' : 'hover:bg-white',
                   )}
                 >
                   {s === 'mine' ? 'Minhas' : 'Do time'}
                 </button>
               ))}
             </div>
-            <Button className={actionButtonClass} onClick={() => setForm({})}>
+            <Button onClick={() => setForm({})}>
               <Plus aria-hidden /> Nova tarefa
             </Button>
           </>
@@ -97,21 +97,21 @@ export function TasksPage() {
       />
 
       {(withoutNext.data?.length ?? 0) > 0 && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4">
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-destructive">
+        <div className="aviso">
+          <p className="mb-2 flex items-center gap-2 text-sm">
             <CircleAlert className="size-4" aria-hidden />
             {withoutNext.data!.length} {withoutNext.data!.length === 1 ? 'negócio aberto sem' : 'negócios abertos sem'} próxima atividade
           </p>
           <ul className="flex flex-wrap gap-2">
             {withoutNext.data!.map((d) => (
-              <li key={d.id} className="flex items-center gap-1 rounded-lg bg-card px-2 py-1 text-sm">
-                <Link to={`/negocios/${d.id}`} className="font-medium underline-offset-4 hover:underline">
+              <li key={d.id} className="flex items-center gap-1 rounded-sm bg-areia px-3 py-1.5 text-sm text-verde-escuro">
+                <Link to={`/negocios/${d.id}`} className="underline-offset-4 hover:underline">
                   {d.title}
                 </Link>
                 {d.company && <span className="text-muted-foreground">· {d.company.name}</span>}
                 <button
                   type="button"
-                  className="ml-1 text-xs font-semibold text-primary underline underline-offset-4"
+                  className="ml-1 text-xs underline underline-offset-4"
                   onClick={() => askNext(d.id, d.title)}
                 >
                   Agendar
@@ -130,7 +130,7 @@ export function TasksPage() {
         <EmptyState title="Nenhuma tarefa" description="As atividades dos negócios aparecem aqui." />
       ) : (
         <>
-          {section('Atrasadas', groups.overdue, 'danger')}
+          {section('Atrasadas', groups.overdue)}
           {section('Hoje', groups.today)}
           {section('Próximos 7 dias', groups.week)}
           {section('Mais tarde', groups.later)}

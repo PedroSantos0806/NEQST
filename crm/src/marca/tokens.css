@@ -1,0 +1,44 @@
+/* Tokens da marca NEQST. Fonte: marca/guia-da-marca.pdf (17/12/2026).
+   O que não vem do guia está marcado. Regras de uso: marca/README.md */
+
+@font-face {
+  font-family: "Outfit";
+  src: url("./fonte/Outfit-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --neqst-verde-escuro: #0f271d;
+  --neqst-verde: #173f2e;
+  --neqst-verde-claro: #2c7a50;
+  --neqst-areia: #f6f1e6;
+  --neqst-limao: #95d800;
+  --neqst-laranja: #ce5d35;
+
+  /* Pisos: decisão de 28/12/2026. O azul não faz parte do guia. */
+  --neqst-piso-saibro: var(--neqst-laranja);
+  --neqst-piso-grama: var(--neqst-verde-claro);
+  --neqst-piso-rapida: #39678c;
+
+  /* Interface: decisão de 28/12/2026, complementar ao guia. */
+  --neqst-esp-4: 4px;
+  --neqst-esp-8: 8px;
+  --neqst-esp-12: 12px;
+  --neqst-esp-16: 16px;
+  --neqst-esp-20: 20px;
+  --neqst-esp-32: 32px;
+  --neqst-esp-48: 48px;
+  --neqst-esp-64: 64px;
+  --neqst-esp-128: 128px;
+
+  --neqst-raio-4: 4px;
+  --neqst-raio-6: 6px;
+  --neqst-raio-12: 12px;
+
+  /* Véu atrás de folha e diálogo: a única transparência do sistema. */
+  --neqst-veu: rgba(15, 39, 29, 0.7);
+
+  --neqst-fonte: "Outfit", system-ui, sans-serif;
+}

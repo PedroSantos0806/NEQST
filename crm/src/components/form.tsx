@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
+import { CircleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Label } from '@/components/ui/label'
 
@@ -22,7 +23,7 @@ export function Field({
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error ? (
-        <p className="text-xs text-destructive">{error}</p>
+        <p className="flex items-center gap-1 text-xs"><CircleAlert className="size-4 shrink-0" aria-hidden /> {error}</p>
       ) : hint ? (
         <p className="text-xs text-muted-foreground">{hint}</p>
       ) : null}
@@ -35,9 +36,9 @@ export function NativeSelect({ className, children, ...props }: ComponentProps<'
   return (
     <select
       className={cn(
-        'h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2 text-sm outline-none transition-colors',
-        'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
-        'disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive',
+        'h-11 w-full min-w-0 rounded-lg border-2 border-input bg-white px-2.5 text-sm outline-none transition-colors',
+        'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring',
+        'disabled:cursor-not-allowed disabled:border-dashed aria-invalid:border-destructive',
         className,
       )}
       {...props}

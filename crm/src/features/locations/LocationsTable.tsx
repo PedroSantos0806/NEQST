@@ -9,11 +9,11 @@ import { LOCATION_STATUS_LABEL } from '@/lib/format'
 import { toastError } from '@/lib/errors'
 import { useDeleteLocation, type LocationListItem } from './api'
 
-const STATUS_CLASS: Record<LocationListItem['status'], string> = {
-  prospect: 'bg-mist/20 text-ink',
-  pilot: 'bg-ochre/25 text-ink',
-  client: 'bg-sage/30 text-ink',
-}
+const STATUS_BADGE = {
+  prospect: 'secondary',
+  pilot: 'default',
+  client: 'destaque',
+} as const
 
 export function LocationsTable({
   rows,
@@ -26,7 +26,7 @@ export function LocationsTable({
 }) {
   const remove = useDeleteLocation()
   return (
-    <div className="rounded-xl border border-border bg-card">
+    <div className="rounded-lg bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -43,7 +43,7 @@ export function LocationsTable({
         <TableBody>
           {rows.map((l) => (
             <TableRow key={l.id}>
-              <TableCell className="font-medium">{l.name}</TableCell>
+              <TableCell className="">{l.name}</TableCell>
               {showCompany && (
                 <TableCell>
                   {l.company ? (
@@ -64,7 +64,7 @@ export function LocationsTable({
                 {l.has_internet == null ? '—' : l.has_internet ? 'Tem' : 'Não tem'}
               </TableCell>
               <TableCell>
-                <Badge className={STATUS_CLASS[l.status]}>{LOCATION_STATUS_LABEL[l.status]}</Badge>
+                <Badge variant={STATUS_BADGE[l.status]}>{LOCATION_STATUS_LABEL[l.status]}</Badge>
               </TableCell>
               <TableCell>
                 <div className="flex justify-end gap-1">

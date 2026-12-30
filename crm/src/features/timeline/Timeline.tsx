@@ -66,17 +66,17 @@ function describe(e: TimelineEvent, l: Lookup) {
 export function Timeline({ events, lookup }: { events: TimelineEvent[]; lookup: Lookup }) {
   if (events.length === 0) return <p className="text-sm text-muted-foreground">Nada registrado ainda.</p>
   return (
-    <ol className="relative flex flex-col gap-4 border-l border-border pl-5">
+    <ol className="relative flex flex-col gap-4 border-l border-border pl-8">
       {events.map((e) => {
         const d = describe(e, lookup)
         const Icon = d.icon
         return (
           <li key={e.id} className="relative">
-            <span className="absolute top-0.5 -left-[29px] grid size-[18px] place-items-center rounded-full bg-background text-primary ring-1 ring-border">
-              <Icon className="size-3" aria-hidden />
+            <span className="absolute top-0.5 -left-[35px] grid size-7 place-items-center rounded-sm bg-verde text-areia">
+              <Icon className="size-4" aria-hidden />
             </span>
-            <p className="text-sm font-medium">{d.text}</p>
-            {d.detail && <p className="mt-0.5 text-sm whitespace-pre-line text-foreground/80">{d.detail}</p>}
+            <p className="text-sm">{d.text}</p>
+            {d.detail && <p className="mt-0.5 text-sm whitespace-pre-line text-foreground">{d.detail}</p>}
             <p className="mt-0.5 text-xs text-muted-foreground">
               {dateTime.format(new Date(e.occurred_at)).replace('.', '')} · {e.actor ? profileLabel(e.actor) : 'Sistema'}
             </p>
