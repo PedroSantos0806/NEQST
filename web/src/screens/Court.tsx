@@ -7,7 +7,7 @@ import { espera, eta, mmss, PISO_COLOR } from "../lib/format";
 import { rememberCourt, rememberPark } from "../lib/nav";
 import { ErrorState, Loading } from "../components/ui";
 import { Marca, Piso, Topo } from "../components/Topo";
-import { RacketStack } from "../components/Racket";
+import { Racket } from "../components/Racket";
 import { BottomNav } from "../components/BottomNav";
 import { CallOverlay, StartedOverlay, SuccessOverlay } from "../components/Overlays";
 import { Pin, Players, QrIcon, ScanFrame } from "../components/icons";
@@ -621,7 +621,7 @@ export function Court() {
 
       {flow.kind === "success" && (
         <SuccessOverlay
-          stack={flow.item.stack}
+          racket={flow.item.racket}
           positionLabel={flow.item.position_label}
           courtName={court.name}
           eta={eta(flow.item.eta_seconds)}
@@ -914,19 +914,13 @@ function QueueRow({
   return (
     <div className={item.is_mine ? "fl minha" : "fl"}>
       <span className="fl-pos">{item.position_label}</span>
+      <Racket racket={item.racket} />
 
       <span className="fl-quem">
         <span className="fl-nome">{item.team_label ?? "Grupo"}</span>
         {players && players !== item.team_label && <span>{players}</span>}
         <span>{[label, when, item.is_mine ? "você" : ""].filter(Boolean).join(" · ")}</span>
       </span>
-
-      <RacketStack
-        rackets={item.stack}
-        more={item.stack_more}
-        face="var(--neqst-verde-escuro)"
-        highlightLast={item.is_mine}
-      />
 
       {onRemove && (
         <button

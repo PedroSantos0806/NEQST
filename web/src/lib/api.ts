@@ -26,6 +26,7 @@ import type {
   PartyJoinResult,
   PartyScreen,
   QueueJoinResult,
+  Racket,
   PauseKind,
   ScanResult,
   TotemJoinResult,
@@ -73,16 +74,14 @@ export async function racketPalette(): Promise<PaletteColor[]> {
 
 export const updateProfile = (patch: {
   fullName?: string;
-  frameColor?: string;
-  gripColor?: string;
-  avatarTone?: number;
 }) =>
   rpc("update_my_profile", {
     p_full_name: patch.fullName ?? null,
-    p_frame_color: patch.frameColor ?? null,
-    p_grip_color: patch.gripColor ?? null,
-    p_avatar_tone: patch.avatarTone ?? null,
   });
+
+/** Manda só a peça que mudou; o banco devolve a raquete inteira. */
+export const updateRacket = (changes: Partial<Racket>) =>
+  rpc<Racket>("update_my_racket", { p_changes: changes });
 
 // ---------------------------------------------------------------------
 // Fila, grupo e turno

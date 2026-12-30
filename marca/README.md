@@ -146,6 +146,31 @@ Cabeçalho verde com texto areia, linhas em branco com divisória de 1 verde cla
 
 Linhas: até três séries, em verde escuro, verde claro e laranja, com o nome escrito na ponta. Mapa de calor, do menor para o maior: areia, verde claro, verde, verde escuro. O valor vai sempre escrito. Número de exemplo leva a etiqueta “Exemplo ilustrativo”.
 
+## Raquete do jogador
+
+Decisão do Gabriel em 28/12/2026. É do jogador, não da marca: a paleta abaixo vale só para a raquete, nunca para tela, botão, gráfico ou slide.
+
+| Cor | HEX |
+|---|---|
+| Areia | `#F6F1E6` |
+| Branco | `#FFFFFF` |
+| Preto | `#111111` |
+| Verde escuro | `#0F271D` |
+| Verde | `#173F2E` |
+| Verde claro | `#2C7A50` |
+| Limão | `#95D800` |
+| Amarelo | `#F2C230` |
+| Laranja | `#CE5D35` |
+| Vermelho | `#B5252B` |
+| Vinho | `#6A1E33` |
+| Rosa | `#EE9BB0` |
+| Roxo | `#5C3D8F` |
+| Azul marinho | `#1C2C54` |
+| Azul | `#39678C` |
+| Azul claro | `#8CC4E4` |
+
+O fundo é sempre um dos três pisos: saibro, grama ou rápida. Quem entrou sem conta tem a raquete neutra, areia sobre verde escuro. Cor chapada, sem brilho nem degradê; a que some no piso ganha contorno sozinha. O desenho está em `web/src/components/Racket.tsx`, em milímetros: mude a proporção por lá, sem esticar o SVG.
+
 ## Ainda sem definição
 
 O guia não cobre os itens abaixo. Pergunte antes de decidir e registre aqui a decisão.
@@ -153,7 +178,6 @@ O guia não cobre os itens abaixo. Pergunte antes de decidir e registre aqui a d
 - Cor de erro.
 - Outros pesos da Outfit.
 - Tema escuro e fotografia.
-- Arte da raquete do perfil.
 
 ## Impressão
 

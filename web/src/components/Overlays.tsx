@@ -3,7 +3,7 @@
  * começou. São momentos — aparecem, dizem uma coisa só e saem.
  */
 import type { CSSProperties } from "react";
-import { Racket, stackStyle } from "./Racket";
+import { Racket } from "./Racket";
 import { Check, ScanFrame } from "./icons";
 import { mmss } from "../lib/format";
 import type { Racket as RacketColors } from "../lib/types";
@@ -18,14 +18,14 @@ const CENTERED: CSSProperties = {
   maxWidth: 480,
 };
 
-/** Entrou na fila: a raquete cai no topo da pilha. */
+/** Entrou na fila: a raquete da pessoa cai na quadra. */
 export function SuccessOverlay({
-  stack,
+  racket,
   positionLabel,
   courtName,
   eta,
 }: {
-  stack: RacketColors[];
+  racket: Partial<RacketColors> | null;
   positionLabel: string;
   courtName: string;
   eta: string;
@@ -44,44 +44,22 @@ export function SuccessOverlay({
         justifyContent: "center",
         gap: 26,
         padding: 24,
-        background: "var(--green)",
+        background: "var(--ink)",
         color: "var(--chalk)",
         textAlign: "center",
       }}
     >
-      <div style={{ position: "relative", width: 198, height: 150 }}>
+      <div style={{ position: "relative", width: 180, height: 180 }}>
         <span className="ring" aria-hidden="true" />
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: 88,
-            height: 66,
-            transform: "scale(2.25)",
-            transformOrigin: "0 0",
-            background: "var(--ink)",
-            borderRadius: 6,
-            overflow: "hidden",
-          }}
-        >
-          <span style={{ position: "absolute", left: 6, right: 6, bottom: 5, height: 2, background: "var(--chalk)" }} />
-          {stack.map((racket, index) => (
-            <span
-              key={index}
-              className={index === stack.length - 1 ? "drop" : undefined}
-              style={stackStyle(index)}
-            >
-              <Racket frame={racket.frame} grip={racket.grip} face="#0F271D" />
-            </span>
-          ))}
-        </div>
+        <span className="drop" style={{ display: "block" }}>
+          <Racket racket={racket} tamanho={180} inteira />
+        </span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
         <Chip>
           <Check size={14} />
-          RAQUETE NA PILHA
+          RAQUETE NA FILA
         </Chip>
         <span className="bb" style={{ fontSize: 54, lineHeight: 0.9 }}>Você está na fila</span>
         <span style={{ fontSize: 15, fontWeight: 600 }}>

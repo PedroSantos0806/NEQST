@@ -58,9 +58,22 @@ export interface MatchState {
   offline_label?: string | null;
 }
 
+/**
+ * A raquete do jogador, peça por peça. As opções de cada peça estão em
+ * lib/raquete.ts, e o banco confere as mesmas em racket_is_valid().
+ */
 export interface Racket {
+  model: "classica" | "potencia" | "madeira";
+  court: "clay" | "grass" | "hard";
+  paint: "lisa" | "ombros" | "topo" | "laterais" | "faixas" | "metade" | "base" | "filete";
+  /** Cor principal da pintura. */
   frame: string;
+  /** Cor secundária da pintura. */
+  accent: string;
+  strings: string;
   grip: string;
+  damper: "bolinha" | "anel" | "quadrado" | "longo" | "sem";
+  damper_color: string;
 }
 
 export interface QueueItem {
@@ -74,7 +87,8 @@ export interface QueueItem {
   call_expires_at: string | null;
   teams_ahead: number;
   is_mine: boolean;
-  racket: Racket | null;
+  /** Vaga sem conta não tem raquete: a tela desenha a neutra. */
+  racket: Partial<Racket> | null;
   players: Player[];
   team_label: string | null;
   stack: Racket[];
@@ -433,6 +447,7 @@ export interface ProfileSummary {
     avatar_tone: number;
     racket_frame_color: string;
     racket_grip_color: string;
+    racket?: Racket;
   } | null;
   stats: {
     matches_played: number;

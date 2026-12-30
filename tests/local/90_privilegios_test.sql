@@ -56,6 +56,7 @@ declare
     'host_mark_offline', 'issue_host_invite', 'join_with_pin', 'match_state',
     'my_profile_summary', 'my_queue_state', 'nudge_court', 'open_host_queue',
     'park_screen', 'parks_overview', 'request_join', 'update_my_profile',
+    'update_my_racket',
     -- chamadas pelas Edge Functions com a chave do usuário
     'check_in_and_start', 'join_queue', 'leave_queue', 'finish_my_turn',
     'call_next', 'court_queue', 'court_photos_page'
@@ -113,7 +114,7 @@ begin
   end loop;
 
   -- E nada no que decide quem a pessoa é.
-  foreach v_col in array array['email', 'username', 'role', 'id'] loop
+  foreach v_col in array array['email', 'username', 'role', 'id', 'racket'] loop
     assert not has_column_privilege('authenticated', 'public.profiles', v_col, 'UPDATE'),
       format('%s não pode ser escrita pelo cliente — era o primeiro passo da escalação', v_col);
   end loop;

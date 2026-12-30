@@ -589,9 +589,9 @@ end $$;
 do $$
 declare v jsonb; v_code text;
 begin
-  v := public.update_my_profile('Elias Prado Neto', '#B13F16', '#74B69D', 2::smallint);
-  assert v ->> 'racket_frame_color' = '#B13F16', format('aro: %s', v);
-  assert v ->> 'racket_grip_color'  = '#74B69D', 'grip';
+  v := public.update_my_profile('Elias Prado Neto', '#CE5D35', '#2C7A50', 2::smallint);
+  assert v ->> 'racket_frame_color' = '#CE5D35', format('aro: %s', v);
+  assert v ->> 'racket_grip_color'  = '#2C7A50', 'grip';
   assert (v ->> 'avatar_tone')::int = 2, 'tom do avatar';
   assert v ->> 'full_name' = 'Elias Prado Neto', 'nome atualizado';
   assert v ->> 'initials' = 'EN', format('iniciais recalculadas: %s', v ->> 'initials');
@@ -611,8 +611,8 @@ do $$
 declare v jsonb;
 begin
   v := public.my_profile_summary() -> 'profile';
-  assert v ->> 'racket_frame_color' = '#B13F16', format('aro no resumo: %s', v);
-  assert v ->> 'racket_grip_color'  = '#74B69D', format('grip no resumo: %s', v);
+  assert v ->> 'racket_frame_color' = '#CE5D35', format('aro no resumo: %s', v);
+  assert v ->> 'racket_grip_color'  = '#2C7A50', format('grip no resumo: %s', v);
   assert (v ->> 'avatar_tone')::int = 2, format('tom no resumo: %s', v);
 end $$;
 
@@ -621,7 +621,7 @@ do $$
 declare v jsonb;
 begin
   v := public.court_screen('aaaa0000-0000-0000-0000-00000000000a');
-  assert v -> 'queue' -> 0 -> 'racket' ->> 'frame' = '#B13F16',
+  assert v -> 'queue' -> 0 -> 'racket' ->> 'frame' = '#CE5D35',
     format('a pilha deveria usar a cor escolhida: %s', v -> 'queue' -> 0 -> 'racket');
 end $$;
 
